@@ -821,7 +821,7 @@ ids.forEach(i=>$(i).addEventListener('input',render));$('dyReset').addEventListe
   const p=get(),mode=$("mode").value;
   if(!valid(p)){$("error").textContent="Ugyldig input: kontroller positive verdier, masse, kroppsvann og gjenværende plasmavolum.";$("result").innerHTML="";$("cross").textContent="";$("plot").innerHTML="";$("note").textContent="";$("time").innerHTML="";$("threshold").textContent="";return;}
   $("error").textContent="";
-  const base=calc({...p,w:0,pv:0,pen:0,extra:0},"A",mode),a=calc(p,"A",mode),b=calc(p,"B",mode),x=crossing(p,mode); if(!(a.vo>0&&b.vo>0&&Number.isFinite(a.t)&&Number.isFinite(b.t))){$("error").textContent="Valgt respons gir ugyldig VO₂maks."; $("result").innerHTML="";$("cross").textContent="";$("plot").innerHTML="";$("note").textContent="";$("time").innerHTML="";$("threshold").textContent="";return;}
+  const base=calc({...p,w:0,pv:0,pen:0,extra:0},"A",mode),a=calc(p,"A",mode),b=calc(p,"B",mode),x=crossing(p,mode,calc); if(!(a.vo>0&&b.vo>0&&Number.isFinite(a.t)&&Number.isFinite(b.t))){$("error").textContent="Valgt respons gir ugyldig VO₂maks."; $("result").innerHTML="";$("cross").textContent="";$("plot").innerHTML="";$("note").textContent="";$("time").innerHTML="";$("threshold").textContent="";return;}
   const rows=[["Kroppsmasse (kg)","m"],["Totalt kroppsvann (L)","water"],["Hb-masse (g)","hb"],["Erytrocyttvolum (L)","rc"],["Plasmavolum (L)","pv"],["Blodvolum (L)","bv"],["[Hb] (g/L)","hbc"],["Hematokrit (%)","hct"],["Qmaks (L/min)","q"],["Slagvolum (ml)","sv"],["Absolutt VO₂maks (ml/min)","vo"],["Fart (km/t)","v"],["Løpstid","t"]];
   $("result").innerHTML='<table class="datasheet"><thead><tr><th>Variabel</th><th>Før</th><th>A: vanntap</th><th>B: Hb</th></tr></thead><tbody>'+rows.map(([label,k])=>'<tr><td>'+label+'</td>'+[base,a,b].map(z=>'<td>'+(k==="t"?time(z.t):fmt(z[k],["hb","vo","sv"].includes(k)?1:2))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
   $("cross").textContent=(x.h===null?x.note:"A tilsvarer "+fmt(x.h,1)+" g ekstra Hb i B. "+x.note)+" B tilsvarer "+fmt(x.w,2)+" kg betinget vekttap i A (fast A-VO₂maks/PV; negativt tall betyr vektøkning).";
@@ -837,7 +837,7 @@ ids.forEach(i=>$(i).addEventListener('input',render));$('dyReset').addEventListe
  const c=(1-27.3/32)/.485; const vo=mode==="hybrid"?(A?p.vo*(1-c*p.pv)*ratio:p.vo*(1+p.s*h/p.hb)):mode==="fick"?p.vo*qr*ratio:A?p.vo*(1+p.pen/100):p.vo+p.k*h;
  const q=mode==="fick"?p.q*qr:p.q*(vo/p.vo)/ratio;
  return {m,water,hb,rc,pv,bv,hbc,hct:100*rc/bv,vo,q,sv:1000*q/p.hr,t:p.d*p.cost*m*60/(vo*p.util/100),v:vo*p.util/100/(p.cost*m)*60};
-},function crossing(p,mode){
+},function crossing(p,mode,calc){
  const a=calc(p,"A",mode),b0=calc(p,"B",mode,0),bmax=calc(p,"B",mode,1000);
  const target=a.vo/a.m*p.m;
  if(target<b0.vo-1e-8)return {h:null,w:p.m*(1-a.vo/calc(p,"B",mode).vo),note:"A er langsommere enn B allerede ved 0 g ekstra Hb."};
