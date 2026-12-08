@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muskelfysiologi forklart – Fra muskel til måling | v39 prototype 01</title>
+<style>
+:root{color-scheme:light;--ink:#173142;--muted:#4d6370;--line:#d9e4e8;--accent:#0c6b75;--bg:#f3f7f7;font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg)}main{max-width:1050px;margin:auto;padding:28px 20px}h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.1;margin:6px 0 12px}h2{font-size:1.2rem;margin:0 0 12px}p{margin:8px 0}a{color:var(--accent)}.eyebrow{font-size:.85rem;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}.panel{border:1px solid var(--line);border-radius:12px;background:white;padding:18px;margin-top:16px}.layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:16px}.controls label{display:block;margin:13px 0 4px;font-weight:650}select,button{font:inherit;border:1px solid #a8b9c1;border-radius:7px;background:#fff;color:var(--ink);padding:8px 10px;max-width:100%}select{width:100%}button{cursor:pointer;margin:4px 4px 4px 0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #0c6b75;outline-offset:2px}.muted,small{color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:var(--bg);padding:10px;border-radius:7px}.metric strong{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem;color:var(--muted)}.sample{display:inline-block;width:24px;border-top:3px solid #0c6b75;margin-right:5px;vertical-align:middle}.fit{border-color:#a54a21;border-top-style:dashed}.dot{border:0;width:9px;height:9px;background:#173142;border-radius:50%}svg{width:100%;height:auto;display:block}details{margin-top:12px}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.note{border-left:3px solid var(--accent);padding-left:12px}.warning{color:#824019}code{white-space:normal}footer{margin-top:18px;font-size:.85rem;color:var(--muted)}@media(max-width:720px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr 1fr}main{padding:16px 10px}.panel{padding:12px}}
+</style></head><body><main>
+<div class="eyebrow">Muskelfysiologi forklart · v39 · undervisningsprototype 01</div>
+<h1>Kan vi finne muskelens egenskaper fra en styrketest?</h1>
+<p>En muskels faktiske kraft–hastighetsrelasjon er ikke nødvendigvis den samme som kurven vi estimerer fra et begrenset antall målepunkter.</p>
+<section class="panel"><h2>1. Undersøk tre situasjoner</h2>
+<p>Velg en situasjon. Før du leser forklaringen, vurder om maksimal forkortningshastighet kan bestemmes presist.</p>
+<button id="a">A · Riktig modell, bred test</button><button id="b">B · Riktig modell, smal test</button><button id="c">C · Ulik modellform, smal test</button>
+<div class="layout"><div class="controls">
+<label for="truth">Muskelens faktiske kurve</label><select id="truth"><option value="hill">Hill (G = 4)</option><option value="dg">De Groote–Fregly (v38.0)</option></select>
+<label for="range">Måleområde</label><select id="range"><option value="wide">0–9 L₀/s</option><option value="narrow">0–2,5 L₀/s</option></select>
+<label for="bounds">Tillatt G i analysemodellen</label><select id="bounds"><option value="free">0,1–30 (vid grense)</option><option value="restricted">3–9</option></select>
+<label for="cap">Øvre grense for estimert vₘₐₓ</label><select id="cap"><option value="100">100 L₀/s (numerisk tak)</option><option value="12">12 L₀/s</option></select>
+<label for="f0">Referansekraft i Hill-tilpasningen</label><select id="f0"><option value="fixed">Kjent F₀ = 1</option><option value="free">Estimer F₀ fra alle punkter</option></select>
+<label for="noise">Illustrativ målefeil</label><select id="noise"><option value="0">Ingen</option><option value=".02">Opptil ±2 % av F₀</option><option value=".05">Opptil ±5 % av F₀</option></select>
+<label><input type="checkbox" id="show" checked> Vis muskelens faktiske kurve</label>
+<p class="muted"><small>Fasiten er alltid vₘₐₓ = 10 L₀/s og F₀ = 1. Den isometriske målingen er eksakt. Målefeilen er et fast illustrativt mønster, ikke et estimat av reell støy.</small></p>
+</div><div>
+<svg id="graph" viewBox="0 0 640 370" role="img" aria-label="Kraft mot fascikkelforkortningshastighet. Viser målepunkter, estimert kurve og fasit."></svg>
+<div class="legend"><span><i class="sample"></i>Fasit</span><span><i class="sample fit"></i>Hill-tilpasning</span><span><i class="sample dot"></i>Målepunkt</span><span>Grått felt: utenfor testområdet</span></div>
+<div class="metrics" aria-live="polite"><div class="metric"><small>Estimert vₘₐₓ</small><strong id="outv"></strong><small>L₀/s</small></div><div class="metric"><small>Estimert G</small><strong id="outg"></strong><small>dimensjonsløs</small></div><div class="metric"><small>Restfeil (RMSE)</small><strong id="outr"></strong><small>% av F₀</small></div></div>
+<p id="status" aria-live="polite"></p><p id="interpret" class="note"></p>
+</div></div></section>
+<section class="panel"><h2>2. Hva lærer vi?</h2>
+<p><strong>Prøv A:</strong> Hvis vi bruker riktig modell og måler over et bredt område, skal estimatet være nær fasiten.</p>
+<p><strong>Prøv B:</strong> Begrens måleområdet. Legg så til litt målefeil. Kan kurven passe godt til målepunktene og likevel gi feil maksimal hastighet?</p>
+<p><strong>Prøv C:</strong> Bytt den faktiske muskelen til De Groote-kurven, men behold Hill som analysemodell. Sammenlign G med vid og snever grense. Legg merke til at en feil kan oppstå uten målestøy.</p>
+<details><summary>Forklaring: hvorfor er det vanskelig?</summary><p>Ved lave forkortningshastigheter er Hill-kurven omtrent 1 − (G + 1)·v/vₘₐₓ. Flere kombinasjoner av G og vₘₐₓ kan derfor gi nesten lik kraft i måleområdet. En lav restfeil er ikke det samme som et sikkert parameterestimat. Perfekte data med riktig modell kan fortsatt identifisere parameterne i et smalt område; problemet er følsomheten for feil og modellvalg.</p></details>
+<details><summary>Formler, data og avgrensning</summary><p>Hill: F/F₀ = (1 − v/vₘₐₓ)/(1 + G·v/vₘₐₓ). De Groote–Fregly: fᵥ = −0,3211346128·asinh(8,149·v/vₘₐₓ − 0,374) + 0,8825327733. Positiv v betyr forkortning. Hill tilpasses med minste kvadrater og iterativt raffinert rutenett; øvre og nedre grenser er synlige. Referansekraft ved fri F₀ beregnes analytisk for hvert parameterpar. Dette er en pedagogisk beregning, ikke et godkjent forskningsverktøy.</p><p>Alle verdier er syntetiske. Lengde, aktivering og pennasjon er holdt konstante. Ingen sene, leddmomentarm, filtrering, ultralyd eller individuelle data. Modulen gjenskaper ikke et faktisk isokinetisk forsøk. Et godt samsvar er ikke validering av en fysiologisk modell.</p><table><thead><tr><th>v (L₀/s)</th><th>Målt F/F₀</th><th>Estimert F/F₀</th></tr></thead><tbody id="data"></tbody></table></details>
+</section><footer>Grunnlag: Hill (1938), doi:10.1098/rspb.1938.0050; De Groote et al. (2016), doi:10.1007/s10439-016-1591-9; Muskelfysiologi forklart v38.0. Undervisningsprototype, ikke faglig godkjent. <a href="./">Tilbake til Muskelfysiologi forklart</a>.</footer>
+</main><script>const hill=(v,g,m)=>(1-v/m)/(1+g*v/m);
+const dg=(v,m)=>-.3211346127989808*Math.asinh(8.149*v/m-.374)+.8825327733249912;
+function fit(points,glo,ghi,vhi,free){
+  const vlo=Math.max(...points.map(p=>p[0]))+0.0001;
+  function objective(g,m){
+    const h=points.map(p=>(1-p[0]/m)/(1+g*p[0]/m));
+    const f0=free?points.reduce((s,p,i)=>s+p[1]*h[i],0)/h.reduce((s,z)=>s+z*z,0):1;
+    return {g,m,f0,sse:points.reduce((s,p,i)=>s+(p[1]-f0*h[i])**2,0)};
+  }
+  let best={sse:Infinity}, a=glo,b=ghi,c=Math.log(vlo),d=Math.log(vhi);
+  for(let pass=0;pass<5;pass++){
+    const dg=(b-a)/64,dm=(d-c)/64;
+    for(let i=0;i<=64;i++)for(let j=0;j<=64;j++){
+      const q=objective(a+i*dg,Math.exp(c+j*dm));if(q.sse<best.sse)best=q;
+    }
+    a=Math.max(glo,best.g-2*dg);b=Math.min(ghi,best.g+2*dg);
+    c=Math.max(Math.log(vlo),Math.log(best.m)-2*dm);d=Math.min(Math.log(vhi),Math.log(best.m)+2*dm);
+  }
+  return best;
+}
+const E=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x.toLocaleString('nb-NO',{minimumFractionDigits:n,maximumFractionDigits:n});
+function preset(t,r,b,n){E('truth').value=t;E('range').value=r;E('bounds').value=b;E('cap').value='100';E('f0').value='fixed';E('noise').value=n;E('show').checked=true;render()}
+E('a').onclick=()=>preset('hill','wide','free','0');
+E('b').onclick=()=>preset('hill','narrow','free','.02');
+E('c').onclick=()=>preset('dg','narrow','restricted','0');
+function render(){
+ const isHill=E('truth').value==='hill',actual=v=>isHill?hill(v,4,10):dg(v,10);
+ const speeds=E('range').value==='wide'?[0,2,4,6,8,9]:[0,.7,1.1,1.5,2,2.5];
+ const noise=+E('noise').value,errors=[0,.5,-1,.8,-.5,1],points=speeds.map((v,i)=>[v,actual(v)+noise*errors[i]]);
+ const limited=E('bounds').value==='restricted',lo=limited?3:.1,hi=limited?9:30,cap=+E('cap').value;
+ const q=fit(points,lo,hi,cap,E('f0').value==='free'),estimate=v=>q.f0*hill(v,q.g,q.m),rmse=Math.sqrt(q.sse/points.length),end=speeds.at(-1);
+ const xmax=Math.min(25,Math.max(12,Math.ceil(q.m/2)*2)),ymax=Math.max(1.05,q.f0*1.04),X=v=>56+548*v/xmax,Y=f=>316-277*f/ymax;
+ const svg=E('graph');svg.replaceChildren();
+ function node(tag,attr,label){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attr))el.setAttribute(k,v);if(label!==undefined)el.textContent=label;svg.append(el)}
+ node('rect',{x:X(end),y:39,width:X(xmax)-X(end),height:277,fill:'#eef2f3'});
+ for(let i=0;i<=5;i++){let v=i*.2;node('line',{x1:56,x2:604,y1:Y(v),y2:Y(v),stroke:'#d9e4e8'});node('text',{x:48,y:Y(v)+4,'text-anchor':'end','font-size':12,fill:'#4d6370'},fmt(v,1))}
+ for(let i=0;i<=6;i++){let v=xmax*i/6;node('text',{x:X(v),y:335,'text-anchor':'middle','font-size':11,fill:'#4d6370'},fmt(v,1))}
+ node('path',{d:'M56 39 V316 H604',stroke:'#173142',fill:'none'});
+ function curve(fn,until,color,dash){let v=Math.min(until,xmax);let d=Array.from({length:201},(_,i)=>{let x=v*i/200;return (i?'L':'M')+X(x)+' '+Y(Math.max(0,fn(x)))}).join(' ');node('path',{d,stroke:color,'stroke-width':3,'stroke-dasharray':dash,fill:'none'})}
+ if(E('show').checked)curve(actual,10,'#0c6b75','none');
+ curve(estimate,q.m,'#a54a21','6 4');
+ for(const [v,f] of points)node('circle',{cx:X(v),cy:Y(f),r:5,fill:'#173142',stroke:'white','stroke-width':1.5});
+ node('text',{x:56,y:24,'font-size':13,fill:'#173142'},'Kraft / sann F₀');
+ node('text',{x:330,y:359,'text-anchor':'middle','font-size':13,fill:'#173142'},'Fascikkelforkortningshastighet (L₀/s)');
+ E('outv').textContent=fmt(q.m,2);E('outg').textContent=fmt(q.g,2);E('outr').textContent=fmt(100*rmse,2);
+ const edge=Math.abs(q.g-lo)<.002||Math.abs(q.g-hi)<.002||q.m>cap*.9999;
+ E('status').textContent=(edge?'Et estimat ligger på en parametergrense. ':'')+(q.m>xmax?'Hastighetsskjæringen er utenfor figuren. ':'')+'Estimert F₀ = '+fmt(q.f0,3)+'. Målt område: 0–'+fmt(end,1)+' L₀/s.';
+ E('status').className=edge?'warning':'muted';
+ E('interpret').textContent='Estimert vₘₐₓ avviker '+fmt(100*(q.m/10-1),1)+' % fra fasiten. '+(rmse<.03?'Kurven har liten restfeil i målepunktene. ': '')+(end<5?'Størstedelen av hastighetsområdet er ikke målt.':'Det brede måleområdet gir mer informasjon om kurvens form.');
+ E('data').replaceChildren(...points.map(([v,f])=>{const tr=document.createElement('tr');for(const z of [fmt(v,1),fmt(f,3),fmt(estimate(v),3)]){const td=document.createElement('td');td.textContent=z;tr.append(td)}return tr}));
+}
+for(const id of ['truth','range','bounds','cap','f0','noise','show'])E(id).addEventListener('change',render);render();
+</script></body></html>
