@@ -106,5 +106,30 @@ class AccessTests(unittest.TestCase):
             self.assertEqual(self.client.get("/admin", auth=ADMIN).status_code, 200)
             self.assertEqual(self.client.post("/admin", auth=ADMIN, data={"csrf": niv.CSRF}).status_code, 503 if not store.configured else 400)
 
+@unittest.skipUnless(os.environ.get("NIV_TEST_DATABASE_URL"), "No isolated Postgres test database")
+class PostgresTests(unittest.TestCase):
+    def test_persistence_and_access(self):
+        import psycopg
+        dsn = os.environ["NIV_TEST_DATABASE_URL"]
+        with psycopg.connect(dsn) as db:
+            self.assertEqual(db.execute("SELECT current_database()").fetchone()[0], "niv_access_test")
+            self.assertIsNone(db.execute("SELECT to_regclass('niv_policy')").fetchone()[0],
+                              "Use an empty, disposable test database")
+        niv.STORE = niv.Store(dsn=dsn)
+        try:
+            revision, p = niv.STORE.read()
+            self.assertTrue(p["closed"])
+            p["closed"] = False
+            p["sections"]["utholdenhet"]["access"] = "public"
+            self.assertTrue(niv.STORE.save(revision, p))
+            self.assertFalse(niv.STORE.save(revision, p))
+            niv.STORE = niv.Store(dsn=dsn)
+            with TestClient(niv.app) as client:
+                self.assertEqual(client.get("/utholdenhet/").status_code, 200)
+                self.assertEqual(client.get(ASSET).status_code, 401)
+        finally:
+            with psycopg.connect(dsn) as db:
+                db.execute("DROP TABLE IF EXISTS niv_policy")
+
 if __name__ == "__main__":
     unittest.main()
