@@ -90,13 +90,15 @@ class Store:
     def connection(self):
         if self.dsn:
             import psycopg
-            db = psycopg.connect(self.dsn, connect_timeout=5, options="-c statement_timeout=5000")
+            db = psycopg.connect(self.dsn, connect_timeout=5)
         elif self.path:
             db = sqlite3.connect(self.path, timeout=5)
         else:
             raise RuntimeError("No durable database configured")
         try:
             with db:
+                if self.dsn:
+                    db.execute("SET LOCAL statement_timeout = 5000")
                 yield db
         finally:
             db.close()
