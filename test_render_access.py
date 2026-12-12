@@ -104,7 +104,7 @@ class AccessTests(unittest.TestCase):
             niv.STORE = store
             self.assertEqual(self.client.get("/").status_code, 401)
             self.assertEqual(self.client.get("/admin", auth=ADMIN).status_code, 200)
-            self.assertEqual(self.client.post("/admin", auth=ADMIN, data={}).status_code, 503 if not store.configured else 400)
+            self.assertEqual(self.client.post("/admin", auth=ADMIN, data={"csrf": niv.CSRF}).status_code, 503 if not store.configured else 400)
 
 if __name__ == "__main__":
     unittest.main()
