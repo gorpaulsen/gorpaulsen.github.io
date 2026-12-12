@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muskelfysiologi forklart v38.0 | Rådatakontrollert PCSA-usikkerhet</title>
+<title>Muskelfysiologi forklart v38.1</title>
 <style>:root {
   color-scheme: light;
   --ink: #173142;
@@ -75,6 +75,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .graph-heading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .graph-heading label { display: block; margin-bottom: 4px; font-size: .86rem; font-weight: 680; }
 .graph-heading select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.graph-preset { grid-column: 1 / -1; justify-self: start; max-width: 100%; white-space: normal; text-align: left; }
 .timing-tools { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: .84rem; color: var(--muted); }
 .timing-tools .delay-field { display: flex; align-items: center; gap: 6px; }
 .timing-tools .delay-field label { margin: 0; }
@@ -261,6 +262,9 @@ footer { font-size: .82rem; color: var(--muted); margin-top: 12px; }
 .fv-fieldset { margin-top: 10px; }
 .fv-select-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .87rem; margin-bottom: 6px; }
 .fv-select-row select { flex: 1 1 12rem; }
+.fv-length-constraint { margin: 8px 0 12px; }
+.fv-length-constraint select { max-width: 100%; min-width: 0; }
+.fv-length-constraint output { display: block; margin-top: 4px; font-size: .8rem; color: var(--muted); }
 .fv-axis-note { color: var(--muted); font-size: .8rem; }
 .fv-legend-text { font-size: .8rem; color: var(--muted); margin-top: 4px; }
 .fv-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; color: var(--muted); margin-top: 4px; }
@@ -644,6 +648,7 @@ html.projector .hs-dag-label { font-size: 14px; }
       <div class="panel-heading graph-heading">
         <div><label for="topic">Graf 1</label><select id="topic"></select></div>
         <div><label for="topic-secondary">Graf 2</label><select id="topic-secondary"><option value="">Én graf</option></select></div>
+        <button class="graph-preset" type="button" id="knee-force-comparison" aria-controls="graph-content" hidden>Sammenlign kraftkrav og kapasitet</button>
         <div class="timing-tools" id="timing-tools" hidden>
           <button type="button" id="timing-onset" aria-controls="graph-content">Vis oppstart</button>
           <div class="delay-field"><label for="excitation-delay">Forsinkelse før aktivering</label><select id="excitation-delay"></select></div>
@@ -667,10 +672,10 @@ html.projector .hs-dag-label { font-size: 14px; }
           <p class="activation-context" id="activation-context"></p>
           <div class="activation-phases">
             <button type="button" id="activation-concentric">
-              Konsentrisk<strong id="activation-concentric-value"></strong><small id="activation-concentric-speed"></small>
+              Konsentrisk<strong id="activation-concentric-value"></strong><small id="activation-concentric-speed"></small><small id="activation-concentric-capacity"></small>
             </button>
             <button type="button" id="activation-eccentric">
-              Eksentrisk<strong id="activation-eccentric-value"></strong><small id="activation-eccentric-speed"></small>
+              Eksentrisk<strong id="activation-eccentric-value"></strong><small id="activation-eccentric-speed"></small><small id="activation-eccentric-capacity"></small>
             </button>
           </div>
         </section>
@@ -879,6 +884,18 @@ html.projector .hs-dag-label { font-size: 14px; }
           <legend>Modellparametere</legend>
           <p class="fv-group-label">Muskel</p>
           <div id="fv-muscle-params"></div>
+          <div class="fv-length-constraint">
+            <div class="fv-select-row">
+              <label for="fv-length-constraint">Ved endring av optimal fascikkellengde</label>
+              <select id="fv-length-constraint" aria-describedby="fv-length-note">
+                <option value="pcsa">Hold fysiologisk tverrsnitt fast</option>
+                <option value="volume">Hold muskelvolum fast</option>
+              </select>
+            </div>
+            <p class="fv-hint" id="fv-length-note">Spesifikk kraft og bevegelsesgeometri holdes fast. Modellert volum = fysiologisk tverrsnitt × optimal fascikkellengde.</p>
+            <output id="fv-architecture-readout"></output>
+            <p class="fv-hint" id="fv-volume-note" hidden>Ved fast volum følger F₀ av fascikkellengden. Lengdeintervallet følger grensene for F₀. Velg fast tverrsnitt for å justere F₀ eller koble F₀ til pennasjonen.</p>
+          </div>
           <p class="fv-group-label">Geometri</p>
           <div id="fv-geometry-params"></div>
           <label class="fv-toggle fv-couple"><input type="checkbox" id="fv-couple-pennation"> Koble F₀ til pennasjonen (idealisert muskelvekst)</label>
@@ -977,6 +994,7 @@ html.projector .hs-dag-label { font-size: 14px; }
       <div class="fv-sens-heading">
         <h3 id="fv-sens-heading">Sensitivitetsanalyse</h3>
         <p>Hver modellparameter endres ±10 % én om gangen fra verdiene som er valgt over. Testhastighetene, avlesningen og bevegelsesutslaget holdes fast. F–v-figuren viser profilene for én parameter. Tornadodiagrammet viser alle parameterne for ett utfall. Klikk en rad i tornadodiagrammet for å vise den parameteren i F–v-figuren. Analysen oppdateres når du endrer noe over.</p>
+        <p id="fv-sens-volume-note" hidden>Her varieres optimal fascikkellengde og F₀ hver for seg, også når hovedpanelet holder volumet fast.</p>
       </div>
       <p class="fv-warning" id="fv-sens-warning" role="status" hidden></p>
       <figure class="strength-figure fv-sens-figure">
@@ -1508,6 +1526,13 @@ function extensionTopics(model) {
       label: "Påkrevd knestrekkerkraft", unit: "N", decimals: 0, values: () => kneeLoad.forceN, fromZero: true,
       caption: "Samlet kraft fra quadriceps som kreves for å følge den foreskrevne knebanen. Ved loddrett legg i ro er momentet fra tyngden null."
     },
+    knee_demand_capacity: {
+      label: "Kraftkrav og kapasitet", unit: "N", decimals: 0, fromZero: true,
+      values: () => kneeLoad.forceN,
+      comparison: () => kneeActiveCapacityN,
+      labels: ["Påkrevd senekraft", "Aktiv kraftkapasitet langs senen"],
+      caption: "Begge kurvene gjelder den idealiserte knestrekkeren. Den stiplede kurven viser aktiv kapasitet ved full aktivering, ved aktuell fascikkellengde og -hastighet. Påkrevd senekraft delt på kapasiteten gir modellert aktiveringskrav."
+    },
     knee_activation: {
       label: "Modellert aktiveringskrav", unit: "%", decimals: 1,
       values: () => kneeLoad.activationPercent, fromZero: true, capacityLimit: 100,
@@ -1862,7 +1887,7 @@ const lessons = {
   },
   knee: {
     title: "Sittende kneekstensjon", subtitle: "Følg pennasjonsvinkelen gjennom knestrekket. Velg kraftgrafen for å se virkningen av ankelvekten.",
-    topics: ["knee_angle", "knee_force", "knee_activation", "knee_excitation", "knee_developed_force", "knee_moment", "knee_belly_length", "knee_gear", "knee_length", "knee_velocity"],
+    topics: ["knee_angle", "knee_force", "knee_demand_capacity", "knee_activation", "knee_excitation", "knee_developed_force", "knee_moment", "knee_belly_length", "knee_gear", "knee_length", "knee_velocity"],
     phases: ["Strekk", "Hold", "Bøy"],
     footer: "Én modellmuskel representerer quadriceps, med fascikkelgeometri inspirert av vastus lateralis."
   }
@@ -2061,13 +2086,14 @@ function showActivationComparison() {
   const equivalent = angleAt(first) === angleAt(second) && forceAt(first) === forceAt(second);
   id("activation-heading").textContent = equivalent ? "Sammenlign ved samme knevinkel" : "Sammenlign bevegelsesfasene";
   id("activation-context").textContent = equivalent
-    ? fmt(model.knee_gearing.flexion_deg[first], 0) + "° knefleksjon · " + forceAt(first) + " knestrekkerkraft i begge faser"
+    ? fmt(model.knee_gearing.flexion_deg[first], 0) + "° knefleksjon · " + forceAt(first) + " påkrevd senekraft i begge faser"
     : "Verdier nær midten av hver bevegelsesfase.";
   for (const [phase, frame] of Object.entries(kneeActivationFrames)) {
     const speed = -100 * kneeFascicles.fiber_velocity_m_s[frame];
     const conditions = equivalent ? "" : angleAt(frame) + " · " + forceAt(frame) + " · ";
     id("activation-" + phase + "-value").textContent = fmt(kneeLoad.activationPercent[frame], 1) + " %";
     id("activation-" + phase + "-speed").textContent = conditions + "Fascikkelhastighet " + (speed > 0 ? "+" : "") + fmt(speed, 1) + " cm/s";
+    id("activation-" + phase + "-capacity").textContent = "Kapasitet " + fmt(kneeActiveCapacityN[frame], 0) + "\u00a0N";
   }
 }
 
@@ -2630,7 +2656,7 @@ const fvParameterInfo = {
   optimalLength: {
     kind: "trening",
     model: "Fascikkellengden der kraften er størst. Maksimal forkortningshastighet er oppgitt i optimale lengder per sekund, så lengre fascikler forkortes også raskere i cm/s. Det tilsvarer flere sarkomerer i serie.",
-    constant: "F₀ og maksimal forkortningshastighet i ℓₒₚₜ/s. Med samme F₀ betyr lengre fascikler større muskelvolum. Fascikkellengden fra geometrien er den samme, så muskelen arbeider også et annet sted på kraft–lengde-kurven.",
+    constant: "Maksimal forkortningshastighet i ℓₒₚₜ/s og den foreskrevne geometrien. Med fast tverrsnitt er F₀ konstant og modellert volum øker med lengden. Med fast volum synker tverrsnittet og F₀ når optimal fascikkellengde øker.",
     reality: "Fascikkellengden kan øke med trening. Etter 35 dager intensiv styrketrening økte fascikkellengden med 9,9 % og pennasjonen med 7,7 %.",
     sources: ["seynnes"]
   },
@@ -2824,7 +2850,9 @@ const fvTaskSpeeds = {
 const fvScenarios = [
   {key: "standard", label: "Standardtest"},
   {key: "sterkere", label: "Sterkere muskel: F₀ +10 %", params: {force0: fvReferenceParams.force0 * 1.1}},
-  {key: "fascikler", label: "Lengre fascikler: ℓₒₚₜ +10 %", params: {optimalLength: fvReferenceParams.optimalLength * 1.1}},
+  {key: "fascikler", label: "Lengre fascikler (+10 %), fast tverrsnitt", params: {optimalLength: fvReferenceParams.optimalLength * 1.1}},
+  {key: "fascikler-volum", label: "Lengre fascikler (+10 %), fast volum", constantVolume: true,
+    params: {optimalLength: fvReferenceParams.optimalLength * 1.1, force0: fvReferenceParams.force0 / 1.1}},
   {key: "fibertype", label: "Raskere fibre: maksimal forkortningshastighet +10 %", params: {speedOptPerS: fvReferenceParams.speedOptPerS * 1.1}},
   {key: "momentarm", label: "Lengre momentarm: +10 %", params: {lever: fvReferenceParams.lever * 1.1}},
   {key: "pennasjon", label: "Mer pennasjon: 13,9° ved 90°", params: {pennationDeg: Math.round(fvReferenceParams.pennationDeg * 11) / 10}},
@@ -2844,7 +2872,7 @@ function forceVelocityScenarioFromQuery(query) {
   // Ugyldige eller ukjente verdier ignoreres, så en ødelagt lenke gir standardtesten.
   const named = fvScenarios.find(({key}) => key === query.get("scenario"));
   const scenario = {params: {...named?.params}, concentric: named?.concentric, measure: named?.measure, fullCurve: named?.fullCurve,
-    couplePennation: named?.couplePennation};
+    couplePennation: named?.couplePennation, constantVolume: named?.constantVolume};
   const speeds = (text, options) => text.split(",").filter(Boolean).map(Number).filter((value) => options.includes(value));
   if (query.has("kons")) {
     const values = speeds(query.get("kons"), fvConcentricOptions);
@@ -2875,6 +2903,7 @@ function forceVelocityScenarioFromQuery(query) {
   }
   if (query.get("hel") === "1") scenario.fullCurve = true;
   if (query.get("kobling") === "1") scenario.couplePennation = true;
+  if (query.get("volum") === "1") scenario.constantVolume = true;
   return scenario;
 }
 
@@ -3322,7 +3351,7 @@ function setupForceVelocityTest() {
     concentric: new Set(fvDefaults.concentric), eccentric: new Set(fvDefaults.eccentric),
     measure: fvDefaults.measure, windowFrom: fvDefaults.windowFrom, windowTo: fvDefaults.windowTo,
     eccentricActivation: fvDefaults.eccentricActivationPct / 100,
-    params: {...fvReferenceParams}, fullCurve: false, couplePennation: false, couplingAnchor: null, own: null
+    params: {...fvReferenceParams}, fullCurve: false, couplePennation: false, constantVolume: false, couplingAnchor: null, own: null
   };
   const changedParams = () => fvParameterSpecs.some(({key}) => Math.abs(state.params[key] - fvReferenceParams[key]) > 1e-12);
 
@@ -3398,7 +3427,12 @@ function setupForceVelocityTest() {
     const output = control.querySelector("output");
     id(spec.group).append(control);
     input.addEventListener("input", () => {
+      if (state.constantVolume && spec.key === "force0") return;
+      const previous = state.params[spec.key];
       state.params[spec.key] = input.valueAsNumber / spec.scale;
+      if (state.constantVolume && spec.key === "optimalLength") {
+        state.params.force0 *= previous / state.params.optimalLength;
+      }
       if (spec.key === "romHigh" || spec.key === "romLow") updateWindowRange();
       if (state.couplePennation && spec.key === "pennationDeg") coupleForceToPennation();
       if (state.couplePennation && spec.key === "force0") setCouplingAnchor();
@@ -3436,6 +3470,43 @@ function setupForceVelocityTest() {
     }
   }
 
+  const lengthConstraint = id("fv-length-constraint");
+  const lengthControl = parameterControls.find(({spec}) => spec.key === "optimalLength");
+  const forceControl = parameterControls.find(({spec}) => spec.key === "force0");
+  const pennationCoupling = id("fv-couple-pennation");
+
+  function renderLengthConstraint() {
+    const volumeLocked = state.constantVolume;
+    const {force0, optimalLength} = state.params;
+    const lengthCm = optimalLength * lengthControl.spec.scale;
+    // With specific force fixed, F0 times optimal length is proportional to modeled muscle volume.
+    const volumeProxy = force0 * lengthCm;
+    const {min, max, step} = lengthControl.spec;
+    lengthControl.input.min = volumeLocked ? Math.min(lengthCm, Math.max(min, volumeProxy / forceControl.spec.max)) : min;
+    lengthControl.input.max = volumeLocked ? Math.max(lengthCm, Math.min(max, volumeProxy / forceControl.spec.min)) : max;
+    lengthControl.input.step = volumeLocked ? "any" : step;
+    lengthControl.input.value = lengthCm;
+    forceControl.input.disabled = volumeLocked;
+    forceControl.input.step = volumeLocked ? "any" : forceControl.spec.step;
+    forceControl.input.value = force0;
+    pennationCoupling.disabled = volumeLocked;
+    pennationCoupling.checked = state.couplePennation;
+    id("fv-couple-note").hidden = !state.couplePennation;
+    id("fv-volume-note").hidden = !volumeLocked;
+    id("fv-sens-volume-note").hidden = !volumeLocked;
+    lengthConstraint.value = volumeLocked ? "volume" : "pcsa";
+    const pcsaFraction = force0 / fvReferenceParams.force0;
+    const volumeFraction = pcsaFraction * optimalLength / fvReferenceParams.optimalLength;
+    id("fv-architecture-readout").textContent = "Av knedelens verdier: tverrsnitt " + fmt(100 * pcsaFraction, 1)
+      + " % · modellert volum " + fmt(100 * volumeFraction, 1) + " %";
+  }
+
+  lengthConstraint.addEventListener("change", () => {
+    state.constantVolume = lengthConstraint.value === "volume";
+    if (state.constantVolume) state.couplePennation = false;
+    render();
+  });
+
   // Idealisert muskelvekst: F₀ følger sin α, som i parallellogrammodellen for en fjærformet muskel
   // med uendret fascikkellengde og aponevrose. Ankeret er F₀ og α da koblingen ble slått på eller F₀ sist ble endret.
   function setCouplingAnchor() {
@@ -3445,14 +3516,13 @@ function setupForceVelocityTest() {
     const anchor = state.couplingAnchor;
     const sine = (deg) => Math.sin(deg * Math.PI / 180);
     if (!anchor || sine(anchor.pennationDeg) <= 0) return;
-    const spec = fvParameterSpecs.find(({key}) => key === "force0");
-    state.params.force0 = Math.min(spec.max, Math.max(spec.min, anchor.force0 * sine(state.params.pennationDeg) / sine(anchor.pennationDeg)));
-    parameterControls.find((control) => control.spec.key === "force0").input.value = state.params.force0;
+    const {min, max} = forceControl.spec;
+    state.params.force0 = Math.min(max, Math.max(min, anchor.force0 * sine(state.params.pennationDeg) / sine(anchor.pennationDeg)));
   }
-  id("fv-couple-pennation").addEventListener("change", () => {
-    state.couplePennation = id("fv-couple-pennation").checked;
+  pennationCoupling.addEventListener("change", () => {
+    state.couplePennation = !state.constantVolume && pennationCoupling.checked;
     setCouplingAnchor();
-    id("fv-couple-note").hidden = !state.couplePennation;
+    renderLengthConstraint();
   });
 
   id("fv-param-reset").addEventListener("click", () => {
@@ -3474,8 +3544,6 @@ function setupForceVelocityTest() {
     activationSlider.input.value = Math.round(state.eccentricActivation * 100);
     for (const {spec, input} of parameterControls) input.value = state.params[spec.key] * spec.scale;
     id("fv-full-curve").checked = state.fullCurve;
-    id("fv-couple-pennation").checked = state.couplePennation;
-    id("fv-couple-note").hidden = !state.couplePennation;
   }
 
   fromSlider.input.addEventListener("input", () => {
@@ -3515,6 +3583,7 @@ function setupForceVelocityTest() {
     fromSlider.show(state.windowFrom);
     toSlider.show(state.windowTo);
     activationSlider.show(state.eccentricActivation * 100);
+    renderLengthConstraint();
     parameterControls.forEach((control) => control.show());
     const changed = changedParams();
     id("fv-key-reference").hidden = !changed;
@@ -4065,7 +4134,7 @@ function setupForceVelocityTest() {
     Object.assign(state, {measure: scenario.measure ?? fvDefaults.measure, windowFrom: scenario.windowFrom ?? fvDefaults.windowFrom,
       windowTo: scenario.windowTo ?? fvDefaults.windowTo, eccentricActivation: (scenario.activationPct ?? fvDefaults.eccentricActivationPct) / 100,
       params: {...fvReferenceParams, ...scenario.params}, fullCurve: Boolean(scenario.fullCurve),
-      couplePennation: Boolean(scenario.couplePennation)});
+      constantVolume: Boolean(scenario.constantVolume), couplePennation: !scenario.constantVolume && Boolean(scenario.couplePennation)});
     setCouplingAnchor();
     syncControls();
     updateWindowRange();
@@ -4103,6 +4172,7 @@ function setupForceVelocityTest() {
     }
     if (state.fullCurve) parts.push("hel=1");
     if (state.couplePennation) parts.push("kobling=1");
+    if (state.constantVolume) parts.push("volum=1");
     if (document.documentElement.classList.contains("projector")) parts.push("vis=projektor");
     if (advancedLevel()) parts.push("nivaa=master");
     return "#kraft-hastighet" + (parts.length ? "?" + parts.join("&") : "");
@@ -4470,6 +4540,7 @@ function setLesson(name) {
   id("elbow-picture").toggleAttribute("hidden", knee);
   id("knee-picture").toggleAttribute("hidden", !knee);
   id("angle-shortcuts").hidden = knee;
+  id("knee-force-comparison").hidden = !knee;
   id("tendon-visual").hidden = name !== "tendon";
   id("knee-visual").hidden = !knee;
   // v37: knedelene vises som faner. Leksjonsknappen åpner alltid «Bevegelse».
@@ -4562,6 +4633,12 @@ id("beginner").addEventListener("click", () => setLevel(false));
 id("projector").addEventListener("click", () => setProjector(id("projector").getAttribute("aria-pressed") !== "true"));
 id("master").addEventListener("click", () => setLevel(true));
 id("overlay").addEventListener("change", () => update(index));
+id("knee-force-comparison").addEventListener("click", () => {
+  plotSelectors[0].value = "knee_demand_capacity";
+  plotSelectors[1].value = "knee_activation";
+  renderGraphs();
+  update(index);
+});
 for (const selector of plotSelectors) {
   selector.addEventListener("change", () => { renderGraphs(); update(index); });
 }
