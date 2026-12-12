@@ -25,7 +25,15 @@ SECTIONS = {
     "styrke-identifiserbarhet": "Styrkeidentifiserbarhet",
     "bobbert-hopp-og-kneboy": "Bobbert: hopp og knebøy",
     "jumpsim": "JumpSim",
-    "fra-hopp-til-loping": "Fra hopp til løping",
+    "fra-hopp-til-loping": "Fra hopp til løping – oversikt",
+    "fra-hopp-til-loping/dorn": "↳ Dorn",
+    "fra-hopp-til-loping/fjaerbein": "↳ Fjærbein",
+    "fra-hopp-til-loping/helmann-s1": "↳ Helmann S1",
+    "fra-hopp-til-loping/hoppestokken": "↳ Hoppestokken",
+    "fra-hopp-til-loping/kraftbudsjett": "↳ Kraftbudsjett",
+    "fra-hopp-til-loping/muskelkrav": "↳ Muskelkrav",
+    "fra-hopp-til-loping/tomasse-m2b": "↳ Tomasse M2b",
+    "fra-hopp-til-loping/tomasse-m2c": "↳ Tomasse M2c",
     "hoppemodell-loping": "Hoppemodell løping",
     "hoppemodell-loping-test": "Hoppemodell løping – test",
     "hoppemodell-vevsbelastning": "Vevsbelastning",
@@ -96,8 +104,6 @@ class Store:
     def execute(self, db, query, params=()):
         if self.dsn:
             query = query.replace("?", "%s")
-        if self.dsn:
-            return db.execute(query, params)
         return db.execute(query, params)
 
     def initialize(self):
@@ -213,7 +219,7 @@ button{{background:#164c3f;color:white;cursor:pointer}}button:disabled{{opacity:
 <label><input type="checkbox" name="closed" value="1"{checked}{disabled}> Steng hele nettstedet for andre enn administrator</label>
 <p>Individuelle regler beholdes når nettstedet er stengt. Å åpne nettstedet gjør forsiden offentlig, men endrer ikke tilgangsreglene for modellene.</p>
 </section><section><h2>Ressurser</h2><p>{viewer_notice}</p>
-<p>Tilgang og publiseringsstatus er uavhengige. Status er kun redaksjonell informasjon.</p>
+<p>Tilgang og publiseringsstatus er uavhengige. Status er kun redaksjonell informasjon. Undermodellene har egne regler som går foran oversiktssidens regel.</p>
 <div class="scroll"><table><thead><tr><th>Ressurs</th><th>Tilgang</th><th>Publiseringsstatus</th></tr></thead>
 <tbody>{rows}</tbody></table></div><p><button type="submit"{disabled}>Lagre alle innstillinger</button></p>
 <p>Revisjon: {revision if revision is not None else "–"}</p></section></form>
@@ -232,7 +238,7 @@ async def admin_save(request):
         if len(body) > 32768:
             return PlainTextResponse("Skjema for stort.", status_code=413)
     try:
-        fields = parse_qs(body.decode("utf-8"), strict_parsing=True, max_num_fields=30)
+        fields = parse_qs(body.decode("utf-8"), strict_parsing=True, max_num_fields=3 + 2 * len(SECTIONS))
         def one(key):
             values = fields[key]
             if len(values) != 1:
@@ -262,7 +268,7 @@ site = Starlette(routes=[
     Route("/index.html", home),
     Route("/admin", admin_page, methods=["GET"]),
     Route("/admin", admin_save, methods=["POST"]),
-    *[Mount("/" + name, app=StaticFiles(directory=ROOT / name, html=True)) for name in SECTIONS],
+    *[Mount("/" + name, app=StaticFiles(directory=ROOT / name, html=True)) for name in SECTIONS if "/" not in name],
 ])
 
 async def app(scope, receive, send):
@@ -275,7 +281,7 @@ async def app(scope, receive, send):
                 b"cache-control": b"private, no-store",
                 b"x-robots-tag": b"noindex, nofollow",
                 b"x-content-type-options": b"nosniff",
-                b"x-frame-options": b"DENY",
+                b"x-frame-options": b"SAMEORIGIN",
                 b"referrer-policy": b"same-origin",
             }
             headers = [(k, v) for k, v in message.get("headers", []) if k.lower() not in replacements]
@@ -297,8 +303,9 @@ async def app(scope, receive, send):
         if who != "admin":
             await reply(denied(who))
             return
-    elif path in ("/", "/index.html") or path.split("/")[1:2] and path.split("/")[1] in SECTIONS:
-        section = None if path in ("/", "/index.html") else path.split("/")[1]
+    elif path in ("/", "/index.html") or any(path == "/" + s or path.startswith("/" + s + "/") for s in SECTIONS):
+        section = None if path in ("/", "/index.html") else max(
+            (s for s in SECTIONS if path == "/" + s or path.startswith("/" + s + "/")), key=len)
         if who != "admin":
             _, policy, _ = await current_policy()
             if not permitted(policy, who, section):
