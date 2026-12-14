@@ -16,7 +16,7 @@ Environment:
 
 Ikke legg passord eller tilkoblingsstrenger i Git, chat eller skjermbilder.
 Åpne /admin med administratorens eksisterende brukernavn og passord.
-Global stenging er aktiv ved første oppstart. Alle 18 ressursregler starter som administrator og status ikke klassifisert. Når global stenging slås av blir forsiden offentlig. Velg tilgang og status, og lagre.
+Global stenging er aktiv ved første oppstart. Alle 19 ressursregler starter som administrator og status ikke klassifisert. Når global stenging slås av blir forsiden offentlig. Velg tilgang og status, og lagre.
 De åtte undermodellene har egne regler, ikke arvede regler. En offentlig oversiktsside åpner derfor ikke beskyttede undermodeller. En undermodell kan også gjøres offentlig uten at oversikten er offentlig.
 Status er kun redaksjonell metadata. /healthz er offentlig, uten innhold.
 Felles brukerkonto er ikke individuelle konti, ingen registrering, ingen individuell sporing eller passordgjenoppretting. Bruk inkognitovindu for å teste en annen rolle; HTTP Basic kan lagres i nettleserens sesjon.
@@ -31,3 +31,9 @@ For å reversere: behold eksisterende Render-konfigurasjon dokumentert; velg ren
 `python -m unittest -v test_render_access`
 Testene bruker midlertidig SQLite, og valgfri isolert PostgreSQL-database med navn niv_access_test, via NIV_TEST_DATABASE_URL. Bruk aldri produksjonsdatabasen til testen.
 GitHub Actions kjører regresjonstestene på utviklingsgrenen. Test separat i nettleser etter deploy, inkludert direkte URL til en beskyttet JS-datafil, feil passord, begge roller, lagring og restart. Kontroller også at tredjepartslenker ikke gir alternative offentlige kopier. Ingen endringer i DNS før dette er verifisert.
+
+## IDR109 (privat studentfil)
+Ressursen `idr109` er én fil utenfor checkout, ikke en mappe. Den er stengt (administrator) til regelen endres i /admin; eksisterende lagrede regler får `idr109` lagt til som administrator/ikke klassifisert, uten at andre regler endres.
+Ved oppstart henter `idr109_payload.py` fila fra et privat repo på en låst commit og kontrollerer SHA-256; `/idr109/` leveres bare når fila har forventet hash. Feil gir 404 på `/idr109/` og skjult inngang på forsiden, mens resten virker.
+Environment (Render, aldri Git): `NIV_IDR109_REPO`, `NIV_IDR109_REF` (full commit-SHA), `NIV_IDR109_PATH` (standard `idr109-student.html`), `NIV_IDR109_SHA256`, `NIV_IDR109_FILE` (absolutt sti utenfor checkout som slutter på `idr109-student.html`, f.eks. `/tmp/niv-idr109/idr109-student.html`) og `NIV_IDR109_TOKEN` (finkornet token, kun payload-repoet, Contents: read-only).
+Tilbakerulling: sett `NIV_IDR109_REF` og `NIV_IDR109_SHA256` til en tidligere linje i payload-repoets `RELEASES.md` og start på nytt. Lærerfasit og undervisermateriale skal aldri ligge i payload-repoet.

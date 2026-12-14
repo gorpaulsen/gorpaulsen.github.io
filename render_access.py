@@ -18,6 +18,8 @@ from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse, R
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+import idr109_payload
+
 ROOT = Path(__file__).resolve().parent
 SECTIONS = {
     "muskelfysiologi-forklart": "Muskelfysiologi forklart",
@@ -38,7 +40,10 @@ SECTIONS = {
     "hoppemodell-loping-test": "Hoppemodell løping – test",
     "hoppemodell-vevsbelastning": "Vevsbelastning",
     "utholdenhet": "Utholdenhet",
+    "idr109": "IDR109 – læringslandskap (studentversjon)",
 }
+# Sections served from one private file outside the checkout, never from a directory mount.
+FILE_SECTIONS = {"idr109"}
 LEVELS = {"public": "Offentlig", "viewer": "Felles brukertilgang", "admin": "Kun administrator"}
 STATUSES = {"unclassified": "Ikke klassifisert", "development": "Under utvikling",
             "review": "Faglig kontroll", "beta": "Testversjon", "published": "Ferdigstilt"}
@@ -62,6 +67,13 @@ CSRF = hmac.new(ADMIN, b"niv-admin-policy-v1", hashlib.sha256).hexdigest()
 def default_policy():
     return {"closed": True, "sections": {s: {"access": "admin", "status": "unclassified"}
                                         for s in SECTIONS}}
+
+def upgrade(policy):
+    """Add sections introduced after the policy was stored, closed by default (admin, unclassified)."""
+    if isinstance(policy, dict) and isinstance(policy.get("sections"), dict):
+        for s in SECTIONS:
+            policy["sections"].setdefault(s, {"access": "admin", "status": "unclassified"})
+    return policy
 
 def validate(policy):
     if (not isinstance(policy, dict) or set(policy) != {"closed", "sections"}
@@ -124,7 +136,7 @@ class Store:
             row = self.execute(db, "SELECT rev, payload FROM niv_policy WHERE id=1").fetchone()
         if not row:
             raise RuntimeError("Missing policy")
-        return int(row[0]), validate(json.loads(row[1]))
+        return int(row[0]), validate(upgrade(json.loads(row[1])))
 
     def save(self, revision, policy):
         validate(policy)
@@ -177,8 +189,68 @@ def permitted(policy, who, section):
     access = policy["sections"][section]["access"]
     return access == "public" or (access == "viewer" and who == "viewer")
 
+idr109_payload.provision(root=ROOT)  # private payload (pinned commit + SHA-256); failure leaves IDR109 at 404
+_VERIFIED = {}
+
+def _sha256_ok(path):
+    """If NIV_IDR109_SHA256 is set, serve only a file with exactly that hash (cached per file version)."""
+    expected = os.getenv("NIV_IDR109_SHA256", "").strip().lower()
+    if not expected:
+        return True
+    st = path.stat()
+    key = (str(path), st.st_ino, st.st_size, st.st_mtime_ns)
+    if key not in _VERIFIED:
+        _VERIFIED.clear()
+        _VERIFIED[key] = idr109_payload.sha256_file(path) == expected
+    return _VERIFIED[key]
+
+def idr109_student_file():
+    """Exactly one configured student artifact, outside the public checkout; otherwise None (404)."""
+    value = os.getenv("NIV_IDR109_FILE", "")
+    if not value:
+        return None
+    try:
+        candidate = Path(value)
+        if not candidate.is_absolute() or candidate.name != "idr109-student.html":
+            return None
+        candidate = candidate.resolve(strict=True)
+        if candidate.name != "idr109-student.html" or ROOT in candidate.parents:
+            return None
+        return candidate if candidate.is_file() and _sha256_ok(candidate) else None
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+IDR109_ENTRY = """
+    <section id="idr109" aria-labelledby="idr109-title">
+      <h2 id="idr109-title">Undervisning</h2>
+      <div class="grid"><article class="model">
+        <span class="label">Bachelor · IDR109</span>
+        <h3>IDR109 – læringslandskap</h3>
+        <p>Fagkort, modeller og kritisk lesing av pensumlitteratur.</p>
+        <div class="links"><a href="/idr109/">Åpne IDR109</a>
+          <a href="/idr109/#feilleiting">Feilleiting</a></div>
+      </article></div>
+    </section>"""
+
 async def home(request):
-    return FileResponse(ROOT / "index.html", media_type="text/html")
+    index = ROOT / "index.html"
+    who, policy = request.scope.get("niv.who"), request.scope.get("niv.policy")
+    # Like the other model links, show the entry whenever IDR109 is open to the shared account or the public;
+    # with HTTP Basic the browser only sends credentials after the 401 on /idr109/, so the click leads to login.
+    visible = who == "admin" or (policy is not None and not policy["closed"]
+                                 and policy["sections"]["idr109"]["access"] != "admin")
+    if not visible or idr109_student_file() is None:
+        return FileResponse(index, media_type="text/html")
+    content = index.read_text(encoding="utf-8")
+    return HTMLResponse(content.replace('<main class="wrap">', '<main class="wrap">' + IDR109_ENTRY, 1))
+
+async def idr109(request):
+    student_file = idr109_student_file()
+    if student_file is None:
+        return PlainTextResponse("Not found", status_code=404)
+    if request.url.path == "/idr109":
+        return RedirectResponse("/idr109/", status_code=307)
+    return FileResponse(student_file, media_type="text/html")
 
 async def health(request):
     return PlainTextResponse("ok")
@@ -270,7 +342,10 @@ site = Starlette(routes=[
     Route("/index.html", home),
     Route("/admin", admin_page, methods=["GET"]),
     Route("/admin", admin_save, methods=["POST"]),
-    *[Mount("/" + name, app=StaticFiles(directory=ROOT / name, html=True)) for name in SECTIONS if "/" not in name],
+    Route("/idr109", idr109),
+    Route("/idr109/", idr109),
+    *[Mount("/" + name, app=StaticFiles(directory=ROOT / name, html=True))
+      for name in SECTIONS if "/" not in name and name not in FILE_SECTIONS],
 ])
 
 async def app(scope, receive, send):
@@ -301,6 +376,7 @@ async def app(scope, receive, send):
         await reply(PlainTextResponse("ok"))
         return
     who = role(scope.get("headers", []))
+    scope["niv.who"] = who
     if path in ("/admin", "/admin/"):
         if who != "admin":
             await reply(denied(who))
@@ -310,6 +386,7 @@ async def app(scope, receive, send):
             (s for s in SECTIONS if path == "/" + s or path.startswith("/" + s + "/")), key=len)
         if who != "admin":
             _, policy, _ = await current_policy()
+            scope["niv.policy"] = policy
             if not permitted(policy, who, section):
                 await reply(denied(who))
                 return

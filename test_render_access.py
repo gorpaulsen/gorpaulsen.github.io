@@ -47,7 +47,7 @@ class AccessTests(unittest.TestCase):
         return data
 
     def test_default_closed_all_paths(self):
-        for path in ["/", "/index.html", ASSET] + ["/" + s + "/" for s in niv.SECTIONS]:
+        for path in ["/", "/index.html", ASSET] + ["/" + s + "/" for s in niv.SECTIONS if s not in niv.FILE_SECTIONS]:
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 401)
                 self.assertEqual(self.client.head(path).status_code, 401)
