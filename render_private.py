@@ -8,6 +8,7 @@ from starlette.applications import Starlette
 from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
+import idr109_payload
 
 ROOT = Path(__file__).resolve().parent
 USERNAME = os.environ.get("NIV_USERNAME", "niv")
@@ -22,6 +23,23 @@ SECTIONS = (
     "muskelfysiologi-forklart", "styrke-identifiserbarhet", "utholdenhet",
 )
 
+idr109_payload.provision(root=ROOT)  # private payload (pinned commit + SHA-256); failure leaves IDR109 at 404
+_VERIFIED = {}
+
+
+def _sha256_ok(path):
+    """If NIV_IDR109_SHA256 is set, serve only a file with exactly that hash (cached per file version)."""
+    expected = os.environ.get("NIV_IDR109_SHA256", "").strip().lower()
+    if not expected:
+        return True
+    st = path.stat()
+    key = (str(path), st.st_ino, st.st_size, st.st_mtime_ns)
+    if key not in _VERIFIED:
+        _VERIFIED.clear()
+        _VERIFIED[key] = idr109_payload.sha256_file(path) == expected
+    return _VERIFIED[key]
+
+
 def idr109_student_file():
     """Serve exactly one configured student artifact, outside the public checkout."""
     value = os.environ.get("NIV_IDR109_FILE", "")
@@ -34,7 +52,7 @@ def idr109_student_file():
         candidate = candidate.resolve(strict=True)
         if candidate.name != "idr109-student.html" or ROOT in candidate.parents:
             return None
-        return candidate if candidate.is_file() else None
+        return candidate if candidate.is_file() and _sha256_ok(candidate) else None
     except (OSError, RuntimeError, ValueError):
         return None
 
