@@ -30,4 +30,4 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install starlette uvicorn httpx 'psycopg[binary]'
-      - run: python -m unittest -v test_render_access
+      - run: python -m unittest -v test_render_access test_idr109_access
