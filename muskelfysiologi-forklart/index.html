@@ -499,7 +499,7 @@ html.projector .hs-dag-label { font-size: 14px; }
   <header>
     <div><h1>Muskelfysiologi forklart</h1><p id="lesson-subtitle">Følg albuen fra leddbevegelse til aktiv kraftkapasitet.</p></div>
     <div class="segment" role="group" aria-label="Undervisningsnivå">
-      <button id="beginner" type="button" aria-pressed="true">Førsteår</button>
+      <button id="beginner" type="button" aria-pressed="true">Bachelor</button>
       <button id="master" type="button" aria-pressed="false">Master</button>
     </div>
     <button id="projector" class="projector-toggle" type="button" aria-pressed="false" title="Større tekst og tydeligere linjer for projektor">Projektor</button>
@@ -5253,7 +5253,7 @@ function setupHypertrophyStrength() {
     normals = hsStandardNormals(state.seed, 2 * hsMaxParticipants);
     render();
   });
-  // Samvariasjonen vises bare på masternivå. Går man tilbake til førsteår, settes den til 0.
+  // Samvariasjonen vises bare på masternivå. Går man tilbake til bachelornivå, settes den til 0.
   id("beginner").addEventListener("click", () => {
     if (state.values.rho !== 0) {
       state.values.rho = 0;
