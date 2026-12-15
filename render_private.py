@@ -9,6 +9,7 @@ from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse, R
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
 import idr109_payload
+import styrke_payload
 
 ROOT = Path(__file__).resolve().parent
 USERNAME = os.environ.get("NIV_USERNAME", "niv")
@@ -23,6 +24,7 @@ SECTIONS = (
     "muskelfysiologi-forklart", "styrke-identifiserbarhet", "utholdenhet",
 )
 
+styrke_payload.provision(root=ROOT)
 idr109_payload.provision(root=ROOT)  # private payload (pinned commit + SHA-256); failure leaves IDR109 at 404
 _VERIFIED = {}
 
@@ -57,11 +59,52 @@ def idr109_student_file():
         return None
 
 
+def styrke_module_file():
+    """Serve one pinned, hash-verified module outside the public checkout."""
+    expected = os.environ.get("NIV_STYRKE_SHA256", "").strip().lower()
+    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        return None
+    try:
+        candidate = Path(os.environ.get("NIV_STYRKE_FILE", ""))
+        if not candidate.is_absolute() or candidate.name != "styrke-forklart.html":
+            return None
+        candidate = candidate.resolve(strict=True)
+        if candidate.name != "styrke-forklart.html" or ROOT in candidate.parents or not candidate.is_file():
+            return None
+        return candidate if styrke_payload.sha256_file(candidate) == expected else None
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+async def styrke(request):
+    module_file = styrke_module_file()
+    if module_file is None:
+        return PlainTextResponse("Not found", status_code=404)
+    if request.url.path == "/styrke-forklart":
+        return RedirectResponse("/styrke-forklart/", status_code=307)
+    return FileResponse(module_file, media_type="text/html")
+
+
 async def home(request):
     index = ROOT / "index.html"
-    if idr109_student_file() is None:
+    has_idr109 = idr109_student_file() is not None
+    has_styrke = styrke_module_file() is not None
+    if not has_idr109 and not has_styrke:
         return FileResponse(index, media_type="text/html")
     content = index.read_text(encoding="utf-8")
+    if has_styrke:
+        marker = '<h2 id="muskel-tittel">Muskelmekanikk og styrke</h2>'
+        featured = """
+      <article class="model" style="min-height:0;margin-bottom:16px">
+        <span class="label">Felles interaktivt faggrunnlag</span>
+        <h3>Styrke forklart</h3>
+        <p><strong>Fra myosin til styrkeprestasjon</strong></p>
+        <p>Fra molekylære mekanismer og muskelfunksjon til kraft, leddmoment og styrkeprestasjon. 1. bachelor, 2. bachelor og master.</p>
+        <div class="links"><a href="/styrke-forklart/">Åpne Styrke forklart</a></div>
+      </article>"""
+        content = content.replace(marker, marker + featured, 1)
+    if not has_idr109:
+        return HTMLResponse(content)
     entry = """
     <section id="idr109" aria-labelledby="idr109-title">
       <h2 id="idr109-title">Undervisning</h2>
@@ -92,6 +135,8 @@ site = Starlette(routes=[
     Route("/healthz", health),
     Route("/", home),
     Route("/index.html", home),
+    Route("/styrke-forklart", styrke),
+    Route("/styrke-forklart/", styrke),
     Route("/idr109", idr109),
     Route("/idr109/", idr109),
     *[Mount("/" + name, app=StaticFiles(directory=ROOT / name, html=True))
