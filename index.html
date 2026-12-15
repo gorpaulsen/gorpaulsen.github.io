@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Interaktive forsknings- og undervisningsmodeller i idrettsvitenskap: muskelfysiologi, styrke, hopp, løping, vevsbelastning og utholdenhet.">
-  <title>Interaktive modeller | Norsk idrettsvitenskap</title>
+  <title>Undervisning og interaktive modeller | Norsk idrettsvitenskap</title>
   <style>
     :root{color-scheme:light;--bg:#f7f8f7;--ink:#1b2b2b;--muted:#526461;--line:#dbe4df;--card:#fff;--accent:#176a5d;--accent2:#eaf4ef}
     *{box-sizing:border-box}
@@ -33,6 +33,13 @@
     .model p{margin:0;color:#425650;font-size:15px;flex:1}
     .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 17px;margin-top:5px;font-size:14px}
     .links a:first-child{font-weight:750}
+    .course-button{display:inline-block;width:fit-content;background:var(--accent);color:#fff;font-weight:750;border-radius:8px;padding:11px 17px;text-decoration:none;margin:0 0 18px}
+    .course-button:hover{background:#115448;text-decoration:underline}
+    .course-grid .model{min-height:190px}
+    .course-grid .course-button{margin:0;font-size:14px}
+    .course-status{font-size:13px;color:var(--muted);font-weight:650}
+    .course-intro{margin:-6px 0 18px;color:var(--muted)}
+    .models-heading{margin:40px 0 0;padding-top:25px;border-top:1px solid var(--line)}
     .caution{margin-top:35px;padding:20px 24px;border-left:4px solid #2e7766;background:var(--accent2);border-radius:0 9px 9px 0}
     .caution h2{font-size:18px;margin:0 0 5px}
     .caution p{margin:0;color:#304a41;font-size:14px}
@@ -46,7 +53,8 @@
   <header>
     <div class="wrap">
       <a class="brand" href="./">Norsk idrettsvitenskap</a>
-      <nav aria-label="Modellkategorier">
+      <nav aria-label="Hovednavigasjon">
+        <a href="#undervisning">Undervisning</a>
         <a href="#muskel">Muskel og styrke</a>
         <a href="#hopp">Hopp og løping</a>
         <a href="#vev">Vevsbelastning</a>
@@ -57,12 +65,39 @@
   <div class="hero">
     <div class="wrap">
       <p class="eyebrow">Undervisning · Modellering · Forskning</p>
-      <h1>Interaktive modeller</h1>
-      <p class="lead">Utforsk hvordan mekaniske og fysiologiske antakelser påvirker beregnede resultater. Modellene er samlet etter tema, med egne versjoner, avgrensninger og dokumentasjon.</p>
+      <h1>Undervisning og interaktive modeller</h1>
+      <p class="lead">Velg undervisningsløp etter studienivå, eller utforsk de felles fagmodellene etter tema.</p>
+      <a class="course-button" href="https://norskidrettsvitenskap.onrender.com/idr109/">Åpne IDR109 – innlogging</a>
       <p class="note">Modellresultater må ikke forveksles med måledata eller individuelt validerte prediksjoner. Forskningsprototyper og visualiseringer av forhåndsberegnede resultater er merket særskilt.</p>
     </div>
   </div>
   <main class="wrap">
+    <section id="undervisning" aria-labelledby="undervisning-tittel">
+      <h2 id="undervisning-tittel">Undervisning</h2>
+      <p class="course-intro">Tre undervisningsnivåer med felles faglig grunnlag. Kursmaterialet har egen tilgangskontroll.</p>
+      <div class="grid course-grid">
+        <article class="model">
+          <span class="label">1. bachelor</span>
+          <h3>IDR109</h3>
+          <p>Styrke, spenst og hurtighet. Læringslandskap, undervisningsløp, modeller og kontrollspørsmål.</p>
+          <div class="links"><a class="course-button" href="https://norskidrettsvitenskap.onrender.com/idr109/">Åpne IDR109</a></div>
+          <span class="course-status">Krever innlogging og godkjent tilgang.</span>
+        </article>
+        <article class="model">
+          <span class="label">2. bachelor</span>
+          <h3>THP202</h3>
+          <p>Fysiologiske adaptasjoner til styrketrening, mekanismer og treningsdosering.</p>
+          <span class="course-status">Under klargjøring</span>
+        </article>
+        <article class="model">
+          <span class="label">Master</span>
+          <h3>MA460</h3>
+          <p>Muskelmekanikk, fysiologi, modellering og kritisk vurdering av forskning.</p>
+          <span class="course-status">Under klargjøring</span>
+        </article>
+      </div>
+    </section>
+    <h2 class="models-heading" id="modeller">Interaktive modeller</h2>
     <section id="muskel" aria-labelledby="muskel-tittel">
       <h2 id="muskel-tittel">Muskelmekanikk og styrke</h2>
       <div class="grid">
@@ -132,7 +167,7 @@
   </main>
   <footer>
     <div class="wrap">
-      <span>Norsk idrettsvitenskap · Modelloversikt gjennomgått 23. november 2026</span>
+      <span>Norsk idrettsvitenskap · Kursnavigasjon oppdatert 15. desember 2026</span>
       <a href="https://github.com/gorpaulsen/gorpaulsen.github.io">Kildekode og publiserte versjoner på GitHub</a>
     </div>
   </footer>
