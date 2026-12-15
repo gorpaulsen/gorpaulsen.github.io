@@ -19,6 +19,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 import idr109_payload
+import styrke_payload
 
 ROOT = Path(__file__).resolve().parent
 SECTIONS = {
@@ -40,10 +41,11 @@ SECTIONS = {
     "hoppemodell-loping-test": "Hoppemodell løping – test",
     "hoppemodell-vevsbelastning": "Vevsbelastning",
     "utholdenhet": "Utholdenhet",
+    "styrke-forklart": "Styrke forklart – Fra myosin til styrkeprestasjon",
     "idr109": "IDR109 – læringslandskap (studentversjon)",
 }
 # Sections served from one private file outside the checkout, never from a directory mount.
-FILE_SECTIONS = {"idr109"}
+FILE_SECTIONS = {"idr109", "styrke-forklart"}
 LEVELS = {"public": "Offentlig", "viewer": "Felles brukertilgang", "admin": "Kun administrator"}
 STATUSES = {"unclassified": "Ikke klassifisert", "development": "Under utvikling",
             "review": "Faglig kontroll", "beta": "Testversjon", "published": "Ferdigstilt"}
@@ -189,6 +191,7 @@ def permitted(policy, who, section):
     access = policy["sections"][section]["access"]
     return access == "public" or (access == "viewer" and who == "viewer")
 
+styrke_payload.provision(root=ROOT)
 idr109_payload.provision(root=ROOT)  # private payload (pinned commit + SHA-256); failure leaves IDR109 at 404
 _VERIFIED = {}
 
@@ -220,6 +223,31 @@ def idr109_student_file():
     except (OSError, RuntimeError, ValueError):
         return None
 
+def styrke_module_file():
+    """Exactly one hash-verified file outside the checkout."""
+    expected = os.getenv("NIV_STYRKE_SHA256", "").strip().lower()
+    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        return None
+    try:
+        candidate = Path(os.getenv("NIV_STYRKE_FILE", ""))
+        if not candidate.is_absolute() or candidate.name != "styrke-forklart.html":
+            return None
+        candidate = candidate.resolve(strict=True)
+        if candidate.name != "styrke-forklart.html" or ROOT in candidate.parents or not candidate.is_file():
+            return None
+        return candidate if styrke_payload.sha256_file(candidate) == expected else None
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+STYRKE_ENTRY = """
+      <article class="model" style="min-height:0;margin-bottom:16px">
+        <span class="label">Felles interaktivt faggrunnlag</span>
+        <h3>Styrke forklart</h3>
+        <p><strong>Fra myosin til styrkeprestasjon</strong></p>
+        <p>1. bachelor · 2. bachelor · Master</p>
+        <div class="links"><a href="/styrke-forklart/">Åpne Styrke forklart</a></div>
+      </article>"""
+
 IDR109_ENTRY = """
     <section id="idr109" aria-labelledby="idr109-title">
       <h2 id="idr109-title">Undervisning</h2>
@@ -235,14 +263,28 @@ IDR109_ENTRY = """
 async def home(request):
     index = ROOT / "index.html"
     who, policy = request.scope.get("niv.who"), request.scope.get("niv.policy")
-    # Like the other model links, show the entry whenever IDR109 is open to the shared account or the public;
-    # with HTTP Basic the browser only sends credentials after the 401 on /idr109/, so the click leads to login.
-    visible = who == "admin" or (policy is not None and not policy["closed"]
-                                 and policy["sections"]["idr109"]["access"] != "admin")
-    if not visible or idr109_student_file() is None:
+    def visible(section):
+        return who == "admin" or (policy is not None and not policy["closed"]
+                                  and policy["sections"][section]["access"] != "admin")
+    show_styrke = visible("styrke-forklart") and styrke_module_file() is not None
+    show_idr = visible("idr109") and idr109_student_file() is not None
+    if not show_styrke and not show_idr:
         return FileResponse(index, media_type="text/html")
     content = index.read_text(encoding="utf-8")
-    return HTMLResponse(content.replace('<main class="wrap">', '<main class="wrap">' + IDR109_ENTRY, 1))
+    if show_styrke:
+        marker = '<h2 id="muskel-tittel">Muskelmekanikk og styrke</h2>'
+        content = content.replace(marker, marker + STYRKE_ENTRY, 1)
+    if show_idr:
+        content = content.replace('<main class="wrap">', '<main class="wrap">' + IDR109_ENTRY, 1)
+    return HTMLResponse(content)
+
+async def styrke(request):
+    module_file = styrke_module_file()
+    if module_file is None:
+        return PlainTextResponse("Not found", status_code=404)
+    if request.url.path == "/styrke-forklart":
+        return RedirectResponse("/styrke-forklart/", status_code=307)
+    return FileResponse(module_file, media_type="text/html")
 
 async def idr109(request):
     student_file = idr109_student_file()
@@ -342,6 +384,8 @@ site = Starlette(routes=[
     Route("/index.html", home),
     Route("/admin", admin_page, methods=["GET"]),
     Route("/admin", admin_save, methods=["POST"]),
+    Route("/styrke-forklart", styrke),
+    Route("/styrke-forklart/", styrke),
     Route("/idr109", idr109),
     Route("/idr109/", idr109),
     *[Mount("/" + name, app=StaticFiles(directory=ROOT / name, html=True))
