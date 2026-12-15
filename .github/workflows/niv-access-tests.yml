@@ -1,7 +1,7 @@
 name: NIV access regression tests
 on:
   push:
-    branches: [render-access-v1]
+    branches: [render-access-v1, styrke-forklart-access-v1-review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,4 +30,4 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install starlette uvicorn httpx 'psycopg[binary]'
-      - run: python -m unittest -v test_render_access test_idr109_access
+      - run: python -m unittest -v test_render_access test_idr109_access test_styrke_access
