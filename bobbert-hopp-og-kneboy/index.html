@@ -108,7 +108,7 @@
 <main>
   <header>
     <p class="kicker"><a href="/">norskidrettsvitenskap.no</a> · interaktiv modell</p>
-    <h1>Krefter i hopp og knebøy <small style="font-size:0.45em;color:#64748b">v17.0</small></h1>
+    <h1>Krefter i hopp og knebøy <small style="font-size:0.45em;color:#64748b">v17.1</small></h1>
     <p class="intro">Tre spørsmål du kan utforske med en muskelmodell og ekte kraftplatemålinger. Velg en stasjon, spill av bevegelsen og se hvordan kraft, fart og muskler henger sammen.</p>
   </header>
 
@@ -546,6 +546,7 @@ function li(html) { const el = document.createElement('li'); el.innerHTML = html
 function lookItems() {
   const items = [];
   if (kind === 'model') {
+    if (trial.bar_kg === 20) items.push('<strong>Modellbegrensning:</strong> Med 20 kg roterer den stive modellen urealistisk mye i svevet. Etter avsprang vises derfor bare massemidtpunktet. Verdiene er modellresultater, ikke validerte prediksjoner.');
     const base = data.jumps.jump_0;
     const m = data.body_mass_kg + trial.bar_kg;
     const J = trial.net_impulse_ns[trial.push_samples - 1][1];
@@ -644,7 +645,8 @@ function staticNumbers() {
       ['Stigning fra start til topp', `${format(100 * trial.total_rise_m, 1)} cm`],
       ['Horisontalfart ved avsprang', `${format(Math.abs(vx), 2)} m/s ${vx < 0 ? 'bakover' : 'framover'}`]);
     const rot = trial.flight_rotation_deg;
-    note = `Svevet er beregnet med stiv kropp: leddvinklene holdes som ved avspranget. Spinnet fra avspranget roterer kroppen ${format(Math.abs(rot))}° ${rot > 0 ? 'bakover' : 'framover'} før landing. Landingen er ikke modellert.`;
+    note = `Svevet er beregnet med stiv kropp: leddvinklene holdes som ved avspranget. Spinnet fra avspranget roterer kroppen ${format(Math.abs(rot))}° ${rot > 0 ? 'bakover' : 'framover'} før landing. Landingen er ikke modellert. Resultatene er ikke validerte prediksjoner av hopp.`;
+    if (trial.bar_kg === 20) note += ' Kroppsstillingen i svevet er urealistisk og er derfor utelatt. Massemidtpunktet vises uendret.';
   } else if (kind === 'measured') {
     rows.push(['Knefleksjon i figuren', '', 'n-knee'], ['Massemidtpunkt fra start', '', 'n-com'], ['Vertikal fart nå', '', 'n-vz']);
     rows.push(['Systemmasse (fra tyngden)', `${format(trial.system_mass_kg, 1)} kg`],
@@ -703,6 +705,8 @@ function liveNumbers(t) {
 }
 
 // ---------------------------------------------------------------- stikkfigur
+// Undervisningssikring: kjent urealistisk svev i den gamle 20 kg-serien.
+function comOnly(t) { return kind === 'model' && trial.bar_kg === 20 && t >= trial.takeoff_s; }
 function drawPose(t) {
   const canvas = $('pose');
   const { ctx, width, height } = fit(canvas);
@@ -731,6 +735,7 @@ function drawPose(t) {
       ctx.fillStyle = colors.text; ctx.fillText('avsprang', X(to[0]) + 64, Z(to[1]) + 4 + (gap < 14 ? 14 - gap + 2 : 0));
     }
   }
+  if (!comOnly(t)) {
   const thick = Math.max(4, .035 * scale);
   for (const pair of [[heel, toe], [heel, ankle], [ankle, toe], [ankle, knee], [knee, hip], [hip, shoulder]]) line(ctx, ...pair, colors.ink, thick);
   const neck = [shoulder[0] + .44 * (head[0] - shoulder[0]), shoulder[1] + .44 * (head[1] - shoulder[1])];
@@ -740,6 +745,7 @@ function drawPose(t) {
   if (trial.bar_kg > 0) {
     if (kind === 'model') { dot(ctx, bar, .06 * scale, '#b16c32', '#562b14'); }
     else { dot(ctx, bar, .083 * scale, '#b16c32', '#562b14'); dot(ctx, bar, .022 * scale, '#fff', null); }
+  }
   }
   if (frames.com) {
     const c = sampleRow(frames.time, frames.com, t);
@@ -941,7 +947,7 @@ function draw() {
   const t = selected;
   $('time-value').value = `${format(t, 3)} s`;
   $('time').setAttribute('aria-valuetext', `${format(t, 3)} sekunder`);
-  $('phase').textContent = phaseName(t);
+  $('phase').textContent = comOnly(t) ? phaseName(t) + ' – kun massemidtpunkt (urealistisk kroppsrotasjon)' : phaseName(t);
   drawPose(t);
   liveNumbers(t);
   const q = blocks;
@@ -1115,7 +1121,7 @@ function open(keepTime = false) {
   staticNumbers();
   renderCurves();
   $('time').max = String(endTime());
-  $('pose').setAttribute('aria-label', kind === 'measured' ? 'Skjematisk stikkfigur som følger massemidtpunktets beregnede bevegelse' : 'Stikkfigur av modellen sett fra siden');
+  $('pose').setAttribute('aria-label', kind === 'measured' ? 'Skjematisk stikkfigur som følger massemidtpunktets beregnede bevegelse' : kind === 'model' && trial.bar_kg === 20 ? 'Modellfigur før avsprang, bare massemidtpunkt i svevet på grunn av urealistisk kroppsrotasjon' : 'Stikkfigur av modellen sett fra siden');
   const start = kind === 'smith' && trial.reversal_s ? Math.max(0, trial.reversal_s - .4) : kind === 'larsen' ? Math.max(0, trial.bottom_start_s - .3) : viewStart();
   setTime(keepTime && previousKind === kind ? selected : start);
 }
