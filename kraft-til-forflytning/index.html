@@ -1,0 +1,280 @@
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SJ – fra kraft til hopphøyde</title><style>
+:root{--ink:#203c36;--muted:#56645d;--rule:#d4d9cf;--paper:#f6f4ed;--accent:#a64c38;--teal:#087d78;--purple:#76568d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}main{max-width:1450px;margin:auto;padding:20px clamp(12px,2vw,30px)}h1{font:normal clamp(26px,3vw,42px)/1.1 Georgia,serif;margin:0 0 5px}h2{font-size:17px;margin:0 0 8px}p{margin:6px 0 12px}small,.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--accent);font-weight:700;text-transform:uppercase}.controls{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:14px;margin:16px 0 10px}.panel{background:#fff;border:1px solid var(--rule);border-radius:9px;padding:13px;min-width:0}.control label{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:5px}.control output{font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--teal);margin:5px 0}button,select{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:5px;background:#fff;padding:7px 10px;cursor:pointer}button:hover{background:#edf2ee}button.active,button.primary{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b66d42;outline-offset:2px}.presets{display:flex;gap:5px;flex-wrap:wrap}.presets button{font-size:13px;padding:5px 9px}select{width:100%}.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.metric{border-top:2px solid #acc3ba;padding:8px 4px 2px}.metric b{display:block;font-size:clamp(19px,2.2vw,29px);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.metric small{display:block;line-height:1.25}.player{display:flex;align-items:center;gap:12px;margin:10px 0}.player input{flex:1;min-width:0}.time{min-width:90px;text-align:right;font-variant-numeric:tabular-nums}.view{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,2fr);gap:12px;align-items:start}.figure svg{width:100%;height:clamp(260px,47vh,470px);display:block}.graphs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.graph svg{display:block;width:100%;height:auto;min-height:118px}.graph h2{font-size:14px;margin-bottom:0}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;margin:4px 0 10px}.key{display:inline-block;width:19px;border-top:3px solid var(--teal);vertical-align:middle;margin-right:5px}.key.ref{border-color:var(--purple);border-top-style:dashed}.below{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.phase{font-weight:650;color:var(--teal)}.formula{font-size:17px;letter-spacing:.1px}.footnote{font-size:12px;margin:12px 0;color:var(--muted)}@media(max-width:880px){.controls{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(3,1fr)}.view{grid-template-columns:minmax(170px,1fr) minmax(0,1.5fr)}.graphs{grid-template-columns:1fr}.figure svg{height:330px}}@media(max-width:560px){.view,.below{grid-template-columns:1fr}.graphs{grid-template-columns:1fr 1fr}.controls{gap:8px}.figure svg{height:280px}.metrics{gap:6px}.metric b{font-size:19px}}@media(max-width:400px){.graphs{grid-template-columns:1fr}}@media print{body{background:white}main{padding:0}.player,.presets, input,select,.screenonly{display:none!important}.panel{break-inside:avoid}.view{grid-template-columns:1fr 2fr}.graphs{grid-template-columns:1fr 1fr}.figure svg{height:270px}.controls{grid-template-columns:repeat(4,1fr)}.below{font-size:12px}.metrics{grid-template-columns:repeat(6,1fr)}@page{size:A4 landscape;margin:10mm}}
+.player .playrate{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}.player .playrate select{width:auto;padding:7px 8px}.player{flex-wrap:wrap}.player button{white-space:nowrap}.player #time{min-width:100px}@media(max-width:560px){.player #time{flex-basis:55%}}
+
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0 0}.goal{border-left:3px solid var(--teal);background:#fff;border-radius:5px;padding:7px 10px;font-size:13px;line-height:1.3}.goal b{display:block;margin-bottom:3px}.goal-head{font-size:13px;margin:8px 0 0}.lessonlinks{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0}.lessonlinks a,.lessonback{color:var(--teal);font-weight:650;text-decoration:underline;text-underline-offset:3px}.below details summary,.tasks summary{cursor:pointer;font-weight:650}.below details p{margin:8px 0}.tasks{margin:8px 0}.taskgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:9px}.taskgrid p{font-size:13px;margin:5px 0}.taskgrid details{font-size:13px;margin-top:8px}.taskgrid button{font-size:12px;padding:5px 8px}.intchain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:13px}.intchain b{padding:7px;background:#edf4f0;border-radius:5px}.intcontrols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}.intplots{display:grid;grid-template-columns:1fr 1fr;gap:10px}.intplots svg{width:100%;display:block;max-height:220px}.intplots h2{font-size:15px;margin:0}.intplots p{font-size:13px;margin:5px 0 0}.intplots .panel{padding:9px}.intnote{font-size:13px}.intcontrols label{display:block;font-size:13px;font-weight:650}.intcontrols output{float:right}.intcontrols input{margin:4px 0}.intcontrols select{padding:5px}.intread{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.intread div{font-size:13px}.intread strong{font-size:17px;display:block}.goal-head span{font-weight:400;color:var(--muted)}[hidden]{display:none!important}@media(min-width:900px) and (max-height:900px){main{padding-top:10px;padding-bottom:8px}.controls{margin:9px 0 6px;gap:8px}.panel{padding:9px}.metrics{margin:7px 0}.metric{padding:4px 3px 1px}.metric b{font-size:clamp(17px,1.6vw,25px)}.player{margin:5px 0}.view .figure svg{height:clamp(200px,33vh,320px)}.view .graph svg{max-height:clamp(130px,21vh,190px);min-height:0}.view .graphs{gap:4px 10px}.legend{margin:0 0 4px}.below{margin-top:7px}.footnote{margin:5px 0;font-size:11px}}@media(max-width:700px){.goals,.taskgrid,.intcontrols{grid-template-columns:1fr}.intplots{grid-template-columns:1fr}}@media print{.lessonlinks,.taskgrid button{display:none}.goal{break-inside:avoid}}
+@media(min-width:900px) and (max-height:900px){#sjView h1{font-size:clamp(23px,2.2vw,32px)}#sjView>.muted{font-size:13px;margin:3px 0 6px}.goal-head{margin:4px 0 0}.goals{margin-top:4px}.goal{padding:5px 8px;font-size:12px}.controls .control{font-size:13px}.controls .control:last-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 8px}.controls .control:last-child label{margin:0!important;white-space:nowrap;font-size:12px}.controls select{padding:5px}.control label{margin-bottom:2px}.view .graph svg{max-height:clamp(105px,17vh,160px)}.view .figure svg{height:clamp(170px,26vh,260px)}.view .figure small{font-size:11px;line-height:1.25;display:block}.lessonlinks{margin:5px 0;font-size:13px}.tasks{margin:5px 0}.below{margin-top:5px}}
+#mathNav{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#mathNav button{font-size:14px;font-weight:600}
+#mathBody{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:center;font-size:15px;line-height:1.42}
+#mathBody article,#mathBody section{min-width:0}
+#mathBody h2{font-size:18px;margin:0 0 8px}
+.eq{font:1.13em Georgia,serif;color:#155953;background:#eef6f2;padding:6px 9px;margin:6px 0;border-left:3px solid #087d78;overflow-wrap:anywhere}
+#mathBody svg{width:100%;max-height:290px}
+#mathLesson{margin:10px 0}
+#mathLesson summary{font-weight:bold;cursor:pointer;color:var(--teal)}
+#mathLesson[open]+#intPlots{display:none}
+@media(max-width:850px){#mathBody{grid-template-columns:100%}#mathNav button{flex:1 1 42%}}
+@media(min-width:950px){.intcontrols{grid-template-columns:1.2fr 1.2fr 1fr .85fr}}
+.intcontrols select{width:100%}
+#comparison{margin-top:10px;line-height:1.55}
+#comparison table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:clamp(12px,1.2vw,16px)}
+#comparison th,#comparison td{text-align:right;padding:5px;border-bottom:1px solid var(--rule)}
+#comparison th:first-child{text-align:left}
+#comparison tr.chosen{background:#e4f3ee}
+#integrasjon{font-family:Arial,sans-serif;max-width:1780px;padding:8px 1vw;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 16px}
+#integrasjon h1{font-size:clamp(22px,2vw,32px);margin:0}
+#integrasjon .lessonlinks,#mathNav,#integrasjon .intcontrols{margin:0}
+#integrasjon .intcontrols,#mathNav,#board{grid-column:1/-1}
+#integrasjon select,#integrasjon button,#sjView select{height:auto;min-height:32px;line-height:1.2;padding:5px 8px;font:inherit}
+#integrasjon .intcontrols .panel{padding:5px 10px}
+#integrasjon .intcontrols small{display:block;font-size:12px}
+#integrasjon .intcontrols select{font:14px/1.2 Arial,sans-serif;padding:0 6px;height:32px}
+#intTime{height:23px}
+#mathNav{display:grid;grid-template-columns:repeat(4,1fr);font-size:14px}
+#board{display:grid;grid-template-columns:39fr 61fr;gap:10px;align-items:stretch}
+#mathBody{display:block;line-height:1.35;font-size:clamp(15px,1.05vw,19px);padding:12px}
+#mathBody h2{font: bold 1.2em/1.2 Arial,sans-serif}
+#mathBody p{margin:6px 0}
+.eq{margin:5px 0;padding:6px;font-size:1.1em}
+#intPlots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-template-rows:1fr 1fr;min-width:0}
+#intPlots section{display:flex;flex-direction:column;justify-content:space-between;padding:8px}
+#intPlots svg{height:clamp(137px,calc(50dvh - 166px),330px);max-height:none}
+#intPlots h2{font-size:clamp(14px,1.06vw,19px)}
+#intPlots p{margin:0;font-size:clamp(13px,.95vw,17px)}
+.focusPlot{box-shadow:inset 0 0 0 2px var(--teal)}
+#numbers{width:min(800px,96vw);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+#numbers::backdrop{background:#142a2699}
+@media(max-height:800px),(max-width:1240px){
+#integrasjon{gap:5px 12px;padding:5px 1vw}
+#mathBody{font-size:14px;line-height:1.28;padding:9px}
+#intPlots svg{height:clamp(120px,calc(50dvh - 156px),230px)}
+.eq{padding:4px 6px;margin:4px 0}
+}
+@media(max-height:710px) and (min-width:960px){
+#integrasjon .intcontrols small{display:none}
+#mathBody{font-size:13.5px}
+#intPlots svg{height:calc(50dvh - 147px);min-height:115px}
+}
+@media(max-width:1100px){
+#mathNav,#integrasjon .intcontrols select{font-size:13px}
+#integrasjon .intcontrols small{display:none}
+#intPlots p{font-size:12px}
+#intPlots h2{font-size:13px}
+}
+@media(min-width:960px) and (max-height:680px){#intPlots section{padding:4px}#intPlots svg{height:calc(50dvh - 158px)}#mathBody{padding:6px;line-height:1.23}#mathBody .eq{margin:3px 0;padding:3px 5px}#intPlots p{font-size:12px}#integrasjon .intcontrols .panel{padding:3px 6px}#mathBody p{margin:3px 0}}
+@media(max-width:959px){
+#board{grid-template-columns:1fr}
+#intPlots{grid-template-rows:auto}
+#mathNav,#integrasjon .intcontrols{grid-template-columns:1fr 1fr}
+#integrasjon h1{grid-column:1/-1;grid-row:2}
+#extras{grid-column:3}
+#intPlots svg{height:auto}
+}
+@media(max-width:620px){
+#intPlots,.intread{grid-template-columns:1fr}
+#integrasjon{font-size:13px;padding:6px}
+#integrasjon .intcontrols{gap:4px}
+#integrasjon .intcontrols .panel{padding:4px}
+#integrasjon .intcontrols select{font-size:12px;padding:2px}
+#integrasjon .intcontrols label{font-size:11px}
+#mathNav{font-size:12px}
+}
+#extras{display:flex;gap:5px}
+#integrasjon #keyOpen{background:#e1f3ed;color:#12574d;font-weight:bold}
+.keyline{font-size:.96em;padding:5px 0;margin:0 0 6px;border-block:1px solid #d4dfdb;color:#205e54}
+#symbols{border:1px solid #b6cdc5;border-radius:12px;color:var(--ink);width:min(730px,96vw);padding:18px;font:16px/1.4 Arial,sans-serif}
+#symbols::backdrop{background:#0c2d2870}
+#symbols nav{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0;font-size:14px}
+#symbols dl{display:grid;grid-template-columns:minmax(90px,24%) 1fr;margin:0}
+#symbols dt,#symbols dd{border-top:1px solid var(--rule);padding:6px 3px;margin:0}
+#symbols dt{font:bold 18px Georgia,serif;color:#096961}
+#symbols h2{font-size:21px}
+#symbols .read{padding:10px;background:#edf6f2;margin-top:12px}
+@media(min-width:960px) and (max-height:720px){#mathBody .keyline{padding:2px 0;margin-bottom:3px}#mathBody h2{margin-bottom:3px}#mathBody .eq{margin:3px 0;padding:3px 5px}}
+@media(max-width:620px){#integrasjon #extras button{font-size:12px;padding:3px}#integrasjon{column-gap:3px}#symbols{padding:10px;font-size:14px}}
+</style></head><body><main id="sjView"><div class="eyebrow">Spenst · mekanisk modell</div><h1>Fra kraft–tid-kurve til hopphøyde</h1><p class="muted">SJ er et hopp fra ro i knebøyd stilling. CoM er kroppens massemidtpunkt. Velg ønsket stigning i svevet og undersøk hvilke kraft–tid-forløp som gir den. Kurvene er konstruerte, ikke målte eller muskeldrevne.</p>
+<h2 class="goal-head">Tre læringsmål <span>– etter å ha brukt modellen skal du kunne forklare:</span></h2><div class="goals"><div class="goal"><b>1 · Nettoimpuls og avsprangshastighet</b>Ved gitt masse og start fra ro bestemmer nettoimpulsen avsprangshastigheten.</div><div class="goal"><b>2 · Kraft–tid-forløp og hopphøyde</b>Ulike kraft–tid-forløp kan gi samme stigning i svevet. Toppkraft alene er ikke tilstrekkelig.</div><div class="goal"><b>3 · Kraft, hastighet og forflytning</b>Hastigheten øker ved positiv nettokraft; forflytningen øker ved positiv vertikal hastighet.</div></div><div class="controls"><div class="panel control"><label for="height">Stigning i svevet <output id="hval"></output></label><input id="height" type="range" min="20" max="60" step="1" value="35"><div class="presets" id="presets"><button data-h="25">25 cm</button><button data-h="35">35 cm</button><button data-h="45">45 cm</button><button data-h="55">55 cm</button></div></div><div class="panel control"><label for="mass">Systemmasse <output id="mval"></output></label><input id="mass" type="range" min="50" max="120" step="1" value="80"><small>Utøver og eventuell ytre masse</small></div><div class="panel control"><label for="dist">Fraskyvslengde <output id="dval"></output></label><input id="dist" type="range" min="25" max="50" step="1" value="35"><small>Vertikal CoM-forflytning fra start til avsprang</small></div><div class="panel control"><label for="shape">Kraftprofil</label><select id="shape"><option value="early">Tidlig krafttopp</option><option value="mid" selected>Midtre krafttopp</option><option value="late">Sen krafttopp</option></select><label for="compare" style="margin-top:7px">Sammenlign med</label><select id="compare"><option value="0">Ingen</option><option value="25">25 cm</option><option value="35">35 cm</option><option value="45">45 cm</option><option value="55">55 cm</option></select></div></div>
+<div class="metrics" id="metrics"></div><div class="player"><button id="play" class="primary">Spill av</button><button id="reset">Start</button><label class="playrate" for="playrate">Avspilling <select id="playrate" title="Avspillingshastighet – endrer ikke beregnet tid"><option value="1" selected>1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option><option value="0.1">0,1×</option></select></label><input id="time" aria-label="Tid" type="range" min="0" max="1000" value="0" step="1"><span id="timeval" class="time"></span><button id="print" class="screenonly" title="Skriv ut denne modelltilstanden">PDF</button></div>
+<div class="view"><section class="panel figure"><h2>Bevegelse</h2><div class="phase" id="phase"></div><svg id="person" viewBox="0 0 260 310" role="img" aria-label="Skjematisk stikkfigur med beregnet massemidtpunkt"></svg><small>Markøren viser beregnet vertikal CoM-posisjon. Leddstillingene er geometrisk tilpasset vertikal CoM-posisjon med faste segmentlengder og forenklet massefordeling. Svevstillingen holdes fast; horisontal bevegelse, leddmomenter og muskelkraft beregnes ikke.</small></section><section class="panel"><div class="legend"><span><i class="key"></i><span id="mainLegend"></span></span><span id="refLegend" hidden><i class="key ref"></i><span id="refText"></span></span><span>Vertikal linje: valgt tidspunkt</span></div><div class="graphs" id="graphs"></div></section></div>
+<nav class="lessonlinks" aria-label="Faglig fordypning"><a href="#integrasjon" id="openIntegration">Hvordan går vi fra kraft til hastighet og forflytning? →</a><a href="#oppgaver" id="openTasks">Tre utforskingsoppgaver ↓</a></nav>
+<details class="panel tasks" id="oppgaver"><summary>Utforsk modellen – tre oppgaver med fasit</summary><div class="taskgrid"><section><h2>1 · Øk massen</h2><p>Hold 35 cm stigning, 35 cm fraskyvslengde og midtre krafttopp. Endre massen fra 80 til 100 kg. Hva skjer med avsprangshastigheten og nettoimpulsen?</p><button type="button" id="task1">Start med 80 kg</button><details><summary>Vis fasit</summary><p>Avsprangshastigheten er 2,62 m/s i begge tilfeller. Nettoimpulsen øker fra omtrent 210 til 262 N·s.</p></details></section><section><h2>2 · Endre kraftprofilen</h2><p>Hold masse, stigning og fraskyvslengde uendret. Bytt mellom tidlig og sen krafttopp. Sammenlign toppkraft, fraskyvstid og nettoimpuls.</p><button type="button" id="task2">Start med tidlig krafttopp</button><details><summary>Vis fasit</summary><p>Toppkraft, fraskyvstid og kurveform kan endres. Nettoimpulsen og avsprangshastigheten er uendret, fordi massen og stigningen i svevet er de samme.</p></details></section><section><h2>3 · Finn maksimal hastighet</h2><p>Bruk tidsmarkøren. Finn toppen av hastighetskurven og sammenlign bakkereaksjonskraften med systemets tyngde. Når er forflytningen størst?</p><button type="button" id="task3">Start med midtre krafttopp</button><details><summary>Vis fasit</summary><p>I denne modellen er hastigheten maksimal før avsprang når nettokraften går fra positiv til negativ (F<sub>z</sub> = mg). Forflytningen er størst på toppen av svevet, når hastigheten går fra positiv til negativ.</p></details></section></div></details>
+<div class="below"><details class="panel"><summary>Impulsloven</summary><div class="formula">J<sub>z</sub> = ∫(F<sub>z</sub> − mg) dt = mΔv<sub>z</sub></div><p><b>J<sub>z</sub></b> er vertikal nettoimpuls (N·s). Vi summerer vertikal bakkekraft <b>F<sub>z</sub></b> minus tyngden <b>mg</b> over fraskyvstiden. <b>m</b> er massen (kg), <b>g</b> er tyngdeakselerasjonens størrelse (9,81 m/s²) og <b>Δv<sub>z</sub></b> er endringen i vertikal hastighet (m/s).</p><p><b>h</b> er stigningen i svevet (m), og <b>vₐ</b> er vertikal hastighet ved avsprang (m/s).</p><button onclick="showKey(1)">Symboler og regnetegn</button><p>Fra ro bestemmer nettoimpulsen avsprangshastigheten. Stigningen fra avsprang til topp er h = vₐ²/(2g). Ved samme masse og hopphøyde er nettoimpulsen ved avsprang den samme, selv om kraftprofilene er ulike.</p></details><details class="panel"><summary>Modellens avgrensning</summary><p>En analytisk, ikke-negativ bakkekraftkurve starter på kroppsvekten og ender på 0 N. Varigheten beregnes fra valgt fraskyvslengde, hopphøyde og profil. I svevet er bakkekraften null og akselerasjonen −g. Simuleringen stopper når CoM igjen når avsprangshøyden; landing og landingskrefter simuleres ikke.</p><small>Ingen beregning av muskelkrefter, leddmomenter eller fysiologisk gjennomførbarhet.</small></details></div><p class="footnote">Mekanisk grunnlag: Newtons andre lov og impulsloven; Eythorsdottir mfl. (2024), Sports Medicine 54:2771–2791, likning 4–7. <a href="https://doi.org/10.1007/s40279-024-02098-x" target="_blank" rel="noopener">DOI</a>. Modellversjon 1.7 (mekanisk kjerne uendret).</p></main><main id="integrasjon" hidden><nav class="lessonlinks"><a class="lessonback" href="#sj" id="backSJ">← Tilbake til SJ-modellen</a></nav><h1>Fra kraft til forflytning</h1><div id="extras"><button onclick="showKey(lessonStep)" id="keyOpen">Symboler</button> <button id="results" onclick="document.getElementById('numbers').showModal()">Beregninger</button></div><div class="intcontrols"><div class="panel"><label for="intMode">Kraftforløp</label><select id="intMode"><option value="constant">Konstant nettokraft</option><option value="jump">SJ – valgt kraftprofil</option></select><small id="intContext"></small></div><div class="panel"><label for="intTime">Tid <output id="intTimeVal"></output></label><input type="range" id="intTime" min="0" max="1000" value="1000" step="1"><small>1 ms = 0,001 s · oppover er positivt</small></div><div class="panel"><label for="method">Integrasjonsmetode</label><select id="method"><option value="trap" selected>Trapesmetoden</option><option value="left">Venstresum</option></select><small id="methodHint"></small></div><div class="panel"><label for="intStep">Tidsintervall</label><select id="intStep"><option value="0.1">100 ms</option><option value="0.05">50 ms</option><option value="0.01" selected>10 ms</option><option value="0.001">1 ms</option></select><small>Siste intervall kan bli kortere.</small></div></div><nav id="mathNav" aria-label="Utledning"><button></button><button></button><button></button><button></button></nav><div id="board"><div id="mathBody" class="panel"></div><div class="intplots" id="intPlots"></div></div><dialog id="numbers"><form method="dialog"><button style="float:right">Lukk ×</button></form><h2>Beregninger ved tidsmarkøren</h2><div class="intread"><div class="panel"><small>Eksakt vs. numerisk (fra akselerasjonen)</small><strong id="intVel"></strong><span id="intVelErr"></span></div><div class="panel"><small>Eksakt vs. numerisk dobbel integrasjon</small><strong id="intPos"></strong><span id="intPosErr"></span></div></div><section id="comparison" class="panel"></section><p class="intnote">Graf 3 bruker modellens hastighet i hvert målepunkt. Tabellen og resultatkortet for dobbel integrasjon bruker hastigheten beregnet fra akselerasjonen. I reelle målinger vil også målefeil og usikkerhet om starthastigheten påvirke resultatet.</p></dialog></main>
+<dialog id="symbols" aria-labelledby="keyTitle"><form method="dialog"><button style="float:right">Lukk ×</button></form><h2 id="keyTitle">Slik leser du formlene</h2><nav id="keyTabs" aria-label="Symbolgrupper"></nav><div id="keyData"></div></dialog>
+<script>
+'use strict';const g=9.81,$=id=>document.getElementById(id),fmt=(v,d=2)=>v.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r*= (n-i+1)/i;return r};const shapes={early:[1,3],mid:[2,2],late:[3,1]};
+function build(hcm,m,dcm,shape){const h=hcm/100,d=dcm/100,v=Math.sqrt(2*g*h),[a,b]=shapes[shape];const moment=(b+1)/(a+b+2);const B=g*(moment/5-1/30),L=v*moment;const T=2*d/(L+Math.sqrt(L*L+4*B*d));const A=.2+v/(g*T);let c=Array(6).fill(0);c[4]=-1;const norm=(a+b+1)*C(a+b,a);for(let j=0;j<=b;j++)c[a+j]+=A*norm*C(b,j)*(-1)**j;const tf=2*v/g,end=T+tf;const f=(t)=>{if(t>=T){let s=Math.max(0,Math.min(tf,t-T));return {F:0,v:v-g*s,z:d+v*s-.5*g*s*s,J:m*(v-g*s),phase:'svev'}}let u=Math.max(0,t/T),net=0,I=0,D=0;c.forEach((x,k)=>{net+=x*u**k;I+=x*u**(k+1)/(k+1);D+=x*u**(k+2)/((k+1)*(k+2))});return {F:m*g*(1+net),v:g*T*I,z:g*T*T*D,J:m*g*T*I,phase:'sats'}};let peak=0;for(let i=0;i<=1000;i++)peak=Math.max(peak,f(T*i/1000).F);return {h,m,d,T,v,tf,end,f,peak,A,c,shape};}
+let model,ref,clock=0,playing=false,raf=0,last=0;const specs=[{key:'F',title:'Vertikal bakkereaksjonskraft',unit:'N',base:m=>m*g},{key:'J',title:'Vertikal nettoimpuls fra start',unit:'N·s'},{key:'v',title:'Vertikal CoM-hastighet',unit:'m/s'},{key:'z',title:'Vertikal CoM-forflytning fra start',unit:'cm',scale:100}];let chartInfo=[];const W=360,H=166,X0=48,Y0=10,X1=350,Y1=135;
+function graph(s){const sc=s.scale||1,maxT=Math.max(model.end,ref?.end||0);let vals=[0];for(const o of [model,ref].filter(Boolean))for(let i=0;i<=400;i++)vals.push(o.f(o.end*i/400)[s.key]*sc);if(s.base)vals.push(s.base(model.m));let lo=Math.min(...vals),hi=Math.max(...vals);const bounds=niceBounds(lo,hi);lo=bounds.lo;hi=bounds.hi;const x=t=>X0+t/maxT*(X1-X0),y=v=>Y1-(v-lo)/(hi-lo)*(Y1-Y0);const path=o=>Array.from({length:401},(_,i)=>{const t=o.end*i/400;return (i?'L':'M')+x(t).toFixed(2)+' '+y(o.f(t)[s.key]*sc).toFixed(2)}).join(' ');let ticks='';for(let i=0;i<=bounds.n;i++){let v=lo+bounds.step*i;let yy=y(v);ticks+=`<line x1="${X0}" x2="${X1}" y1="${yy}" y2="${yy}" stroke="#dce4df"/><text x="${X0-5}" y="${yy+4}" text-anchor="end">${fmt(v,s.key==='v'?1:0)}</text>`}for(let i=0;i<=4;i++){let t=maxT*i/4,xx=x(t);ticks+=`<text x="${xx}" y="151" text-anchor="middle">${fmt(t,2)}</text>`}const ground=s.base?`<line x1="${X0}" x2="${X1}" y1="${y(s.base(model.m))}" y2="${y(s.base(model.m))}" stroke="#87958d" stroke-dasharray="4 4"/>`:'';chartInfo.push({s,x,y,sc});return `<div class="graph"><h2>${s.title} (${s.unit})</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.title}" style="font:14px Arial,sans-serif;fill:#56645d"><rect x="${X0}" y="${Y0}" width="${x(model.T)-X0}" height="${Y1-Y0}" fill="#087d780a"/>${ticks}${ground}<line x1="${x(model.T)}" x2="${x(model.T)}" y1="${Y0}" y2="${Y1}" stroke="#8b9c93" stroke-dasharray="3 4"/>${ref?`<path d="${path(ref)}" stroke="#76568d" stroke-width="2" stroke-dasharray="5 4" fill="none"/>`:''}<path d="${path(model)}" stroke="#087d78" stroke-width="2.5" fill="none"/><line x1="${X0}" x2="${X1}" y1="${y(0)}" y2="${y(0)}" stroke="#88968e"/><text x="${X1}" y="164" text-anchor="end">Tid (s)</text><line id="cursor_${s.key}" y1="${Y0}" y2="${Y1}" stroke="#a64c38" stroke-width="1.4"/><circle id="dot_${s.key}" r="4" fill="#087d78" stroke="white" stroke-width="1"/></svg></div>`}
+function schematicPose(b){
+ const rad=x=>x*Math.PI/180,dir=a=>[Math.sin(rad(a)),Math.cos(rad(a))],add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1]],mix=(a,b,k)=>[a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1])];
+ const angle=rad(28*Math.max(0,1-b/.45)**2),foot=[Math.cos(angle),-Math.sin(angle)],normal=[Math.sin(angle),Math.cos(angle)],toe=[.18,0],heel=add(toe,foot,-.24),ank=add(add(toe,foot,-.17),normal,.065);
+ const knee=add(ank,dir(4+38*b),.43),hip=add(knee,dir(-5-83*b),.43),trunk=dir(4+48*b),shoulder=add(hip,trunk,.48),head=add(shoulder,trunk,.17);
+ const hat=add(hip,trunk,.28),pts=[mix(heel,toe,.5),mix(ank,knee,.55),mix(knee,hip,.55),hat],weights=[.03,.09,.28,.60],com=[0,0];pts.forEach((p,i)=>{com[0]+=weights[i]*p[0];com[1]+=weights[i]*p[1]});
+ // hands on hips, upper and lower arm lengths fixed
+ const hand=add(hip,trunk,.10),dx=hand[0]-shoulder[0],dy=hand[1]-shoulder[1],L=Math.hypot(dx,dy),elbow=add(mix(shoulder,hand,.5),[dy/L,-dx/L],Math.sqrt(.30**2-(L/2)**2));
+ return {toe,heel,ank,knee,hip,shoulder,head,elbow,hand,com};
+}
+function schematicAt(z,d){const take=schematicPose(0),target=take.com[1]+z-d;let a=0,b=1;
+ if(z<d){for(let i=0;i<45;i++){const mid=(a+b)/2;if(schematicPose(mid).com[1]>target)a=mid;else b=mid;}return schematicPose((a+b)/2)}
+ const out={};for(const [k,p] of Object.entries(take))out[k]=[p[0],p[1]+z-d];return out;
+}
+function drawPerson(t){const o=model,q=o.f(t),flight=t>=o.T,p=schematicAt(q.z,o.d),take=schematicPose(0).com[1],origin=103,scale=110,ground=289,px=x=>origin+scale*x,py=y=>ground-scale*y;
+ const segment=(a,b,w=7)=>`<line x1="${px(a[0])}" y1="${py(a[1])}" x2="${px(b[0])}" y2="${py(b[1])}" stroke="#203c36" stroke-width="${w}" stroke-linecap="round"/>`;
+ const guide=(v,label)=>`<line x1="15" x2="194" y1="${py(v)}" y2="${py(v)}" stroke="#83958c" stroke-dasharray="4 4"/><text x="198" y="${py(v)+4}" font-size="10" fill="#56645d">${label}</text>`;
+ let svg=`<line x1="15" x2="245" y1="${ground}" y2="${ground}" stroke="#aabbb2" stroke-width="2"/>${guide(take,'avsprang')}${guide(take+o.h,'topp')}${segment(p.heel,p.toe,6)}${segment(p.ank,p.toe,5)}${segment(p.ank,p.knee)}${segment(p.knee,p.hip)}${segment(p.hip,p.shoulder,8)}${segment(p.shoulder,p.head,4)}${segment(p.shoulder,p.elbow,4)}${segment(p.elbow,p.hand,4)}<circle cx="${px(p.head[0])}" cy="${py(p.head[1])}" r="12" fill="#e2efea" stroke="#087d78" stroke-width="2"/>`;
+ for(const j of [p.ank,p.knee,p.hip,p.shoulder])svg+=`<circle cx="${px(j[0])}" cy="${py(j[1])}" r="4" fill="white" stroke="#087d78" stroke-width="1.5"/>`;
+ svg+=`<circle cx="${px(p.com[0])}" cy="${py(p.com[1])}" r="6" fill="#a64c38" stroke="white" stroke-width="1.5"/><text x="${px(p.com[0])-10}" y="${py(p.com[1])-9}" fill="#a64c38" font-size="10" text-anchor="end">CoM</text>`;$('person').innerHTML=svg;$('phase').textContent=t>=o.end-1e-7?'Slutt: CoM ved avsprangshøyde':!flight?'Fraskyv':q.v>=0?'Svev – oppover':'Svev – nedover';}
+function renderTime(t){clock=Math.max(0,Math.min(model.end,t));$('time').value=Math.round(clock/model.end*1000);$('timeval').textContent=fmt(clock,3)+' s';let q=model.f(clock);for(const {s,x,y,sc} of chartInfo){let xx=x(clock),yy=y(q[s.key]*sc),line=$('cursor_'+s.key),dot=$('dot_'+s.key);line.setAttribute('x1',xx);line.setAttribute('x2',xx);dot.setAttribute('cx',xx);dot.setAttribute('cy',yy)}drawPerson(clock);}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='Spill av'}function tick(now){if(!playing)return;let dt=last?(now-last)/1000:0;last=now;renderTime(clock+Math.min(dt,.05)*Number($('playrate').value));if(clock>=model.end){stop();return}raf=requestAnimationFrame(tick)}function update(){stop();let h=+$('height').value,m=+$('mass').value,d=+$('dist').value,shape=$('shape').value;model=build(h,m,d,shape);let r=+$('compare').value;ref=r?build(r,m,d,shape):null;$('hval').textContent=h+' cm';$('mval').textContent=m+' kg';$('dval').textContent=d+' cm';document.querySelectorAll('[data-h]').forEach(b=>{b.classList.toggle('active',+b.dataset.h===h);b.setAttribute('aria-pressed',String(+b.dataset.h===h))});$('mainLegend').textContent=h+' cm';$('refLegend').hidden=!ref;$('refText').textContent=r+' cm (samme masse, fraskyvslengde og profil)';let items=[['Avsprangshastighet',fmt(model.v)+' m/s'],['Nettoimpuls ved avsprang',fmt(m*model.v,0)+' N·s'],['Fraskyvstid',fmt(model.T*1000,0)+' ms'],['Gj.sn. bakkekraft i fraskyv',fmt(m*g+m*model.v/model.T,0)+' N'],['Toppkraft',fmt(model.peak,0)+' N'],['Tid til topp i svevet',fmt(model.v/g*1000,0)+' ms']];$('metrics').innerHTML=items.map(([a,b])=>`<div class="metric"><small>${a}</small><b>${b}</b></div>`).join('');chartInfo=[];$('graphs').innerHTML=specs.map(graph).join('');renderTime(0);}
+for(const id of ['height','mass','dist','shape','compare'])$(id).addEventListener('input',update);document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{$('height').value=b.dataset.h;update()}));$('time').addEventListener('input',()=>{stop();renderTime(model.end*+$('time').value/1000)});$('reset').addEventListener('click',()=>{stop();renderTime(0)});$('play').addEventListener('click',()=>{if(playing){stop();return}if(clock>=model.end-1e-7)renderTime(0);playing=true;last=0;$('play').textContent='Pause';raf=requestAnimationFrame(tick)});$('print').addEventListener('click',()=>{stop();window.print()});update();
+
+function niceBounds(lo,hi){lo=Math.min(lo,0);hi=Math.max(hi,0);let span=hi-lo;if(span<1e-10){hi=1;span=1}const raw=span/4,p=10**Math.floor(Math.log10(raw));const step=[1,2,2.5,5,10].map(n=>n*p).find(n=>n>=raw)||10*p;let l=Math.floor(lo/step)*step,h=Math.ceil(hi/step)*step;if(h===l)h=l+step;return {lo:l,hi:h,step,n:Math.round((h-l)/step)}}
+function showLesson(open){stop();$('sjView').hidden=open;$('integrasjon').hidden=!open;if(open)renderIntegration();window.scrollTo(0,0)}
+$('openIntegration').addEventListener('click',e=>{e.preventDefault();showLesson(true)});$('backSJ').addEventListener('click',e=>{e.preventDefault();showLesson(false)});$('openTasks').addEventListener('click',()=>{$('oppgaver').open=true});
+for(const [id,shape] of [['task1','mid'],['task2','early'],['task3','mid']])$(id).addEventListener('click',()=>{for(const [k,v] of Object.entries({height:35,mass:80,dist:35,shape,compare:0}))$(k).value=v;update();$('height').focus({preventScroll:true});$('sjView').scrollIntoView({block:'start'})});
+function renderIntegration(){const isJump=$('intMode').value==='jump',T=isJump?model.end:.25,m=model.m,g0=g,constantA=(1600-m*g0)/m;const sample=t=>{if(isJump){let q=model.f(t);return {F:q.F-m*g0,a:(q.F-m*g0)/m,v:q.v,z:q.z}}return {F:m*constantA,a:constantA,v:constantA*t,z:.5*constantA*t*t}};const t=T*(+$('intTime').value/1000),step=+$('intStep').value,exact=sample(t);const trap=$('method').value==='trap',label=trap?'trapeser':'venstresum';
+$('methodHint').textContent=trap?'Gjennomsnitt av endeverdiene.':'Verdien ved venstre kant.';
+let rect=[],vl=0,zl=0,vt=0,zt=0,vArea=0;for(let left=0;left<t-1e-12;){const right=Math.min(t,left+step),dt=right-left,q=sample(left);const end=sample(right),next=vt+(q.a+end.a)*dt/2;
+rect.push({left,right,q,end});zl+=vl*dt;vl+=q.a*dt;zt+=(vt+next)*dt/2;vt=next;
+vArea+=(trap?(q.v+end.v)/2:q.v)*dt;left=right}
+const vNum=trap?vt:vl,zNum=trap?zt:zl;
+const row=(name,vel,pos,chosen)=>'<tr class="'+(chosen?'chosen':'')+'"><th>'+name+'</th><td>'+fmt(vel,4)+'</td><td>'+fmt(pos*100,4)+'</td><td>'+fmt(Math.abs(pos-exact.z)<1e-12?0:(pos-exact.z)*100,4)+'</td></tr>';
+$('comparison').innerHTML='<b>Dobbel integrasjon fra ro ved valgt tidspunkt</b><div style="overflow:auto"><table><tr><th>Metode</th><th>v (m/s)</th><th>Δz (cm)</th><th>Feil i Δz (cm)</th></tr>'+row('Venstresum',vl,zl,!trap)+row('Trapesmetoden',vt,zt,trap)+row('Eksakt modell',exact.v,exact.z,false)+'</table></div>'; $('intTimeVal').textContent=fmt(t*1000,0)+' ms';$('intContext').textContent=isJump?`${fmt(m,0)} kg · ${fmt(T*1000,0)} ms (fraskyv og svev)`:`${fmt(m,0)} kg · Fz = 1 600 N · 250 ms`;const plots=[{key:'F',title:'1 · Nettokraft',unit:'N',scale:1,color:'#087d78',caption:'Areal = nettoimpuls: '+fmt(m*vNum,1)+' N·s ('+label+')'},{key:'a',title:'2 · Akselerasjon',unit:'m/s²',scale:1,color:'#087d78',caption:'Areal = hastighetsendring: '+fmt(vNum,2)+' m/s ('+label+')'},{key:'v',title:'3 · Vertikal hastighet',unit:'m/s',scale:1,color:'#285eaa',caption:'Areal = forflytning: '+fmt(vArea*100,2)+' cm ('+label+' fra eksakt v)'},{key:'z',title:'4 · Vertikal forflytning',unit:'cm',scale:100,color:'#76568d',caption:'Eksakt forflytning: '+fmt(exact.z*100,2)+' cm'}];$('intPlots').innerHTML=plots.map((p,i)=>{const W=390,H=168,X0=54,X1=375,Y0=12,Y1=135,pts=Array.from({length:501},(_,j)=>[T*j/500,sample(T*j/500)[p.key]*p.scale]),vals=pts.map(x=>x[1]),b=niceBounds(Math.min(...vals),Math.max(...vals)),x=q=>X0+(X1-X0)*q/T,y=q=>Y1-(Y1-Y0)*(q-b.lo)/(b.hi-b.lo),zero=y(0),path=pts.map(([tt,val],j)=>(j?'L':'M')+x(tt).toFixed(2)+' '+y(val).toFixed(2)).join(' ');let grid='',bars='';for(let j=0;j<=b.n;j++){const n=b.lo+j*b.step,yy=y(n);grid+=`<line x1="${X0}" x2="${X1}" y1="${yy}" y2="${yy}" stroke="#dce4df"/><text x="${X0-5}" y="${yy+4}" text-anchor="end">${fmt(n,Math.abs(b.step)<1?2:Math.abs(b.step)<10?1:0)}</text>`}for(let j=0;j<=4;j++){let xx=x(T*j/4);grid+=`<text x="${xx}" y="151" text-anchor="middle">${fmt(T*j*250,0)}</text>`}if(i<3)bars=rect.map(r=>{let yy=y(r.q[p.key]*p.scale);if(trap){const yr=y(r.end[p.key]*p.scale);return `<path d="M${x(r.left)},${zero} L${x(r.left)},${yy} L${x(r.right)},${yr} L${x(r.right)},${zero} Z" fill="${p.color}" fill-opacity=".13" stroke="${p.color}" stroke-opacity=".5" stroke-width=".55"/>`}return `<rect x="${x(r.left)}" y="${Math.min(yy,zero)}" width="${x(r.right)-x(r.left)}" height="${Math.abs(yy-zero)}" fill="${p.color}" fill-opacity=".12" stroke="${p.color}" stroke-opacity=".45" stroke-width=".55"/>`}).join('');return `<section class="panel"><h2>${p.title} (${p.unit}) · ${fmt(exact[p.key]*p.scale,2)}</h2><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.title} med tidsmarkør" style="font:14px Arial,sans-serif;fill:#56645d">${grid}${bars}<line x1="${X0}" x2="${X1}" y1="${zero}" y2="${zero}" stroke="#87958d"/><path d="${path}" fill="none" stroke="${p.color}" stroke-width="2.5"/><line x1="${x(t)}" x2="${x(t)}" y1="${Y0}" y2="${Y1}" stroke="#a64c38" stroke-dasharray="3 3"/><circle cx="${x(t)}" cy="${y(exact[p.key]*p.scale)}" r="3.5" fill="${p.color}"/><text x="${X1}" y="164" text-anchor="end">Tid (ms)</text></svg><p>${p.caption}</p></section>`}).join('');$('intVel').textContent=fmt(exact.v,3)+' / '+fmt(vNum,3)+' m/s';$('intVelErr').textContent='Numerisk − eksakt: '+fmt(Math.abs(vNum-exact.v)<1e-12?0:vNum-exact.v,3)+' m/s';$('intPos').textContent=fmt(exact.z*100,2)+' / '+fmt(zNum*100,2)+' cm';$('intPosErr').textContent='Numerisk − eksakt: '+fmt(Math.abs(zNum-exact.z)<1e-12?0:(zNum-exact.z)*100,2)+' cm';explain({isJump,t,m,step,exact,rect,vArea,vNum,zNum,sample})}
+for(const id of ['intMode','intTime','intStep','method'])$(id).addEventListener('input',renderIntegration);
+function explain({isJump,t,m,step,exact,rect,vArea,vNum,zNum,sample}){
+ const n=rect.length, a=exact.a,v=exact.v,z=exact.z,F=exact.F,
+ f=(x,d=5)=>fmt(Math.abs(x)<1e-11?0:x,d).replace(/(,\d*?)0+$/,'$1').replace(/,$/,''),
+ eq=s=>'<div class="eq">'+s+'</div>',time=f(t,7),J=m*v,
+ left=n?rect[n-1].left:0,dt=t-left,q=sample(left),
+ integral=s=>'∫₀ᵗ '+s+' dτ',
+ tabs=['1 · Kraft og akselerasjon','2 · Hvorfor areal?','3 · Fra hastighet til forflytning','4 · Trapeser og rektangler'];
+ const pages=[
+ ['Hva gir kraften akkurat nå?',0,
+ 'Vi følger kroppens massemidtpunkt. Oppover er positiv retning. Bakken virker oppover med F<sub>z</sub>, og tyngden virker nedover med mg. Newtons andre lov gir'
+ +eq('F<sub>netto</sub> = F<sub>z</sub> − mg = ma')
+ +eq(f(F+m*g,3)+' N − '+m+' kg · 9,81 m/s² ≈ '+f(F,3)+' N')
+ +eq('a = F<sub>netto</sub> / m ≈ '+f(a,5)+' m/s²')
+ +(isJump?'Kraften ved markøren bestemmer akselerasjonen der. For å finne hastigheten må vi også vite hvordan kraften har variert fram til markøren.':'Nettokraften er konstant. Akselerasjonen er derfor den samme gjennom hele intervallet. For hvert sekund ville hastigheten endret seg med '+f(a)+' m/s ved denne akselerasjonen.')],
+ ['Hvorfor gir arealet en hastighetsendring?',1,
+ 'Gjennomsnittlig akselerasjon er hastighetsendring delt på tid. Ganger vi med tidsintervallet, får vi'
+ +eq('ā = Δv / Δt &nbsp; ⇒ &nbsp; Δv = ā · Δt')
+ +'Produktet er arealet av et rektangel med høyde ā og bredde Δt. Enheten blir m/s² · s = m/s. Når vi legger sammen endringene, faller alle mellomverdiene bort.'
+ +eq('(v₁ − v₀) + (v₂ − v₁) = v₂ − v₀')
+ +'Momentant er a = dv/dt. Bruker vi venstre endepunkt og lar største intervallbredde gå mot null, får vi integralet. Vi summerer over tiden τ fram til markøren t.'
+ +eq('v(t) − v(0) = lim<sub>maks Δtᵢ → 0</sub> Σ a(tᵢ) Δtᵢ = '+integral('a(τ)'))
+ +eq('J = '+integral('F<sub>netto</sub>(τ)')+' = m Δv ≈ '+f(J,4)+' N·s')
+ + (isJump?eq('v(0) = 0 &nbsp; ⇒ &nbsp; v(t) = J / m ≈ '+f(v)+' m/s'):eq('v(t) = at ≈ '+f(a)+' m/s² · '+time+' s ≈ '+f(v,7)+' m/s'))],
+ [isJump?'Hva skjer når hastigheten skifter fortegn?':'Hvor kommer faktoren ½ fra?',2,
+ 'Den momentane hastigheten er v = dz/dt. Gjennomsnittshastigheten er forflytningen delt på tiden. Dermed er Δz = v̄ · Δt. Summerer vi over hele tidsrommet, får vi det fortegnede arealet i graf 3.'
+ +eq('Δz = z(t) − z(0) = '+integral('v(τ)'))
+ +(isJump?'Areal over tidsaksen gir forflytning oppover. Etter toppunktet er hastigheten negativ. Areal under tidsaksen trekkes da fra. Ved toppunktet er hastigheten null selv om forflytningen er størst.'
+ +eq('Δz ≈ '+f(z,6)+' m ≈ '+fmt(z*100)+' cm')
+ +'I svevet er a = −g. Med T som tid siden avsprang, avsprangshastighet vₐ og forflytning d fram til avsprang får vi'
+ +eq('v = vₐ − gT &nbsp; og &nbsp; Δz = d + vₐT − ½gT²')
+ :'Fra ro med konstant akselerasjon øker hastigheten lineært. Arealet er en trekant med grunnlinje t og høyde v(t). Gjennomsnittshastigheten er derfor halvparten av slutthastigheten.'
+ +eq('Δz = ½ · t · v(t) = ½ · t · at = ½at²')
+ +'Vi får samme svar ved å integrere. Siden den deriverte av τ²/2 er τ, får vi'
+ +eq(integral('aτ')+' = a [τ²/2]₀ᵗ = ½at²')
+ +eq('Δz ≈ ½ · '+time+' s · '+f(v,7)+' m/s ≈ '+f(z,8)+' m ≈ '+fmt(z*100)+' cm')
+ +'Forflytningen gjelder tidsrommet med konstant kraft. Hopphøyden i svevet beregnes separat.')],
+ $('method').value==='trap'?['Hvorfor virker trapesmetoden?',2,
+ 'En rett linje forbinder endepunktene i hvert intervall. Legg trekantens bidrag til rektangelet med riktig fortegn.'
+ +eq('Δzᵢ ≈ vᵢ Δtᵢ + ½(vᵢ₊₁ − vᵢ) Δtᵢ = ½(vᵢ + vᵢ₊₁) Δtᵢ')
+ +(n?'I siste intervall ('+f(left*1000,4)+'–'+f(t*1000,4)+' ms) gir graf 3'
+ +eq('½ · ('+f(q.v,6)+' + ('+f(v,6)+')) m/s · '+f(dt,7)+' s ≈ '+f((q.v+v)*dt*50,6)+' cm')
+ +'Summen av alle bidragene i graf 3 er '+fmt(vArea*100,4)+' cm. ':'Flytt tidsmarkøren for å se det første intervallet. ')
+ +(isJump?'Når kurven krummer, blir arealet omtrentlig. I svevet er hastighetsgrafen rett. Der gir trapeset eksakt areal med eksakte endeverdier.':'Ved konstant akselerasjon er grafen rett. Trapesene gir eksakt areal uansett intervallbredde.')
+ +'<p><b>Fra akselerasjon til forflytning</b><br>Fra v₀ = z₀ = 0 beregner vi først ny hastighet, så ny posisjon.</p>'
+ +eq('vᵢ₊₁ ≈ vᵢ + ½(aᵢ + aᵢ₊₁) Δtᵢ')
+ +eq('zᵢ₊₁ ≈ zᵢ + ½(vᵢ + vᵢ₊₁) Δtᵢ')
+ +'Dobbel integrasjon gir '+fmt(zNum*100,4)+' cm. Sammenlign under «Beregninger».']:
+ ['Hvor stor blir feilen med rektangler?',2,
+ n?'Høyden er hastigheten ved venstre kant. Siste intervall går fra '+f(left*1000,4)+' til '+f(t*1000,4)+' ms. Bidraget er'
+ +eq(f(q.v,6)+' m/s · '+f(dt,7)+' s ≈ '+f(q.v*dt*100,5)+' cm')
+ +eq('Σ v(tᵢ) Δtᵢ ≈ '+fmt(100*vArea)+' cm &nbsp; · &nbsp; Integral ≈ '+fmt(100*z)+' cm')
+ +(isJump?'Når hastigheten øker, blir venstresummen for liten. Når den avtar, blir den for stor. Feilene kan delvis oppheve hverandre.':'Over hvert rektangel ligger en liten trekant med høyde aΔtᵢ. Til sammen mangler '+n+' '+(n===1?'trekant':'trekanter')+'.'
+ +eq('Σ ½a(Δtᵢ)² ≈ '+f((z-vArea)*100,5)+' cm'))
+ +'Graf 3 bruker modellens hastighet. Ved dobbel integrasjon starter vi med v₀ = z₀ = 0 og bruker verdiene ved venstre kant i begge trinn.'
+ +eq('vᵢ₊₁ = vᵢ + a(tᵢ) Δtᵢ &nbsp; · &nbsp; zᵢ₊₁ = zᵢ + vᵢ Δtᵢ')
+ +'Da får vi '+fmt(vNum,4)+' m/s og '+fmt(zNum*100)+' cm. '+(isJump?'Feil i beregnet hastighet påvirker også forflytningen.':'Ved konstant akselerasjon er første integrasjon eksakt. Derfor gir de to rektangelberegningene samme forflytning.'):'Flytt tidsmarkøren mot høyre for å bygge det første rektangelet.']
+ ];
+ const [title,k,body]=pages[lessonStep];
+ const help=[
+ '<b>F<sub>z</sub></b> vertikal bakkekraft · <b>m</b> masse · <b>g</b> tyngdeakselerasjonens størrelse · <b>a</b> vertikal akselerasjon',
+ '<b>Δ</b> endring · <b>t</b> tid · <b>v</b> hastighet · <b>ā</b> gjennomsnittlig akselerasjon · <b>J</b> nettoimpuls · <b>∫</b> fortegnet areal her',
+ '<b>z</b> vertikal posisjon · <b>Δz</b> forflytning · <b>v</b> hastighet · <b>t</b> tid'+(isJump?' · <b>T</b> tid siden avsprang · <b>d</b> fraskyvslengde · <b>vₐ</b> avsprangshastighet':' · <b>a</b> akselerasjon · <b>τ</b> tid innenfor intervallet'),
+ '<b>i</b> nummer på målepunktet · <b>i + 1</b> neste punkt · <b>Δtᵢ</b> tid mellom dem · <b>a</b> akselerasjon · <b>v</b> hastighet · <b>z</b> posisjon'
+ ];
+ $('mathBody').innerHTML='<article><h2>'+title+'</h2><div class="keyline">'+help[lessonStep]+'</div>'+body+'</article>';Array.from($('intPlots').children).forEach((el,i)=>el.classList.toggle('focusPlot',i===k));
+ $('mathNav').querySelectorAll('button').forEach((b,i)=>{b.textContent=tabs[i];b.classList.toggle('active',i===lessonStep);b.setAttribute('aria-pressed',i===lessonStep)});
+}
+const groups=[
+['1 Kraft',[
+['z','Den vertikale aksen. Oppover er positiv retning. Som indeks angir z den vertikale komponenten.'],
+['F<sub>z</sub>','Vertikal bakkereaksjonskraft i newton (N).'],
+['m','Kroppens masse i kilogram (kg). Etter en tallverdi er m enheten meter.'],
+['g','Størrelsen på tyngdeakselerasjonen, her 9,81 m/s². I svevet er akselerasjonen −g.'],
+['mg','Tyngdens størrelse i N. Tyngden virker nedover og bidrar med −mg.'],
+['F<sub>netto</sub>','Summen av de vertikale ytre kreftene i N.'],
+['a','Vertikal akselerasjon i meter per sekund per sekund (m/s²).']
+],'F<sub>z</sub> − mg = ma betyr at bakkekraften minus tyngden er lik massen ganger akselerasjonen.'],
+['2 Hastighet',[
+['t, tᵢ','Tid ved markøren og tid ved målepunkt nummer i, i sekunder (s).'],
+['v(t), v(0)','Vertikal hastighet ved tiden t og ved start, i m/s. Startverdien er null her.'],
+['Δv, Δt','Endring i hastighet og medgått tid. Δ betyr sluttverdi minus startverdi.'],
+['a, ā','Akselerasjon i et øyeblikk og gjennomsnittlig akselerasjon over et tidsintervall, i m/s².'],
+['dv/dt','Den deriverte av hastigheten med hensyn på tid. Det er stigningstallet til hastighetskurven i ett punkt.'],
+['J, J<sub>z</sub>','Vertikal nettoimpuls i newtonsekund (N·s). Én N·s er én kg·m/s.'],
+['∫₀ᵗ a(τ) dτ','Fortegnet areal mellom akselerasjonskurven og tidsaksen fra 0 til t. τ (tau) er tidsvariabelen i integralet.']
+],'Fra ro er v(t) = J/m. Graf 3 viser det akkumulerte, fortegnede arealet i graf 2.'],
+['3 Forflytning',[
+['z(t), z(0)','Massemidtpunktets vertikale posisjon ved tiden t og ved start, i meter (m).'],
+['Δz','Vertikal forflytning fra start. 1 m = 100 cm.'],
+['v, v̄','Vertikal hastighet og gjennomsnittlig vertikal hastighet (m/s).'],
+['dz/dt','Posisjonens endring per tidsenhet i et øyeblikk, altså hastigheten.'],
+['t, τ, T','t er tid fra start. τ løper fra 0 til t i integralet. T er tid siden avsprang. Alle måles i sekunder.'],
+['a, g','Vertikal akselerasjon og tyngdeakselerasjonens størrelse, i m/s².'],
+['vₐ','Vertikal avsprangshastighet (m/s). Indeksen a står her for avsprang.'],
+['d, h','d er forflytningen fram til avsprang. h er stigningen fra avsprang til toppunktet. Begge måles i meter.']
+],'Δz = ∫₀ᵗ v(τ) dτ betyr at graf 4 viser det akkumulerte, fortegnede arealet i graf 3. Områder under tidsaksen trekkes fra.'],
+['4 Intervaller',[
+['i, i + 1','Nummer på to påfølgende målepunkter. Vi begynner med i = 0.'],
+['tᵢ, tᵢ₊₁','Tid ved starten og slutten av intervall nummer i.'],
+['Δtᵢ','Intervallbredden tᵢ₊₁ − tᵢ. 10 millisekunder (ms) er 0,010 sekunder (s).'],
+['aᵢ, vᵢ, zᵢ','Akselerasjon (m/s²), hastighet (m/s) og posisjon (m) ved tidspunktet tᵢ. For eksempel er vᵢ = v(tᵢ).'],
+['v₀, v₁, v₂','Hastigheten ved start og ved de to neste målepunktene.'],
+['Δzᵢ','Forflytning i ett intervall, zᵢ₊₁ − zᵢ. Summen over alle intervallene er Δz.'],
+['½(vᵢ + vᵢ₊₁)','Gjennomsnittet av de to endeverdiene. Det gir eksakt gjennomsnittshastighet når hastigheten endrer seg lineært.']
+],'For i = 2 blir trapesformelen Δz₂ ≈ ½(v₂ + v₃)(t₃ − t₂). Vi bruker altså hastigheten ved punkt 2 og punkt 3.'],
+['Regnetegn',[
+['=, ≈, ⇒','Er lik, er tilnærmet lik og medfører.'],
+['·, /, ½','Gange, dele og en halv. Bokstaver ved siden av hverandre betyr ofte gange, som i at = a · t.'],
+['t², (Δtᵢ)²','Tid ganger seg selv og intervallbredde ganger seg selv.'],
+['Δ, strek over','Δ betyr endring. En strek over en størrelse angir her gjennomsnittet i et tidsintervall.'],
+['Σ','Summér bidragene fra hvert intervall fram til tidsmarkøren.'],
+['lim, →','Grenseverdi og «går mot». Maks Δtᵢ → 0 betyr at selv det bredeste intervallet går mot null i bredde.'],
+['∫₀ᵗ, τ, dτ','Integrer fra 0 til t. τ er den løpende tidsvariabelen. dτ angir at vi integrerer med hensyn på tid. dt brukes når variabelen heter t.'],
+['[τ²/2]₀ᵗ','Sett inn øvre grense først og trekk fra verdien ved nedre grense. Her får vi t²/2 − 0²/2.']
+],'Σ summerer et endelig antall bidrag her. Når største intervallbredde går mot null, nærmer summen seg integralet.'],
+['Drift',[
+['Feil','Beregnet verdi minus sann verdi. Vi antar riktig masse og riktige startverdier.'],
+['F<sub>feil</sub>','Konstant feil i nettokraften etter eventuell korrigering for kroppsvekt, i N.'],
+['m, t','Masse i kg og tid fra start i sekunder.'],
+['a<sub>feil</sub>','Feil i akselerasjon (m/s²). Den er lik F<sub>feil</sub> / m.'],
+['v<sub>feil</sub>(t)','Feil i hastighet (m/s) ved tiden t. Den er lik a<sub>feil</sub> · t.'],
+['z<sub>feil</sub>(t)','Feil i beregnet vertikal posisjon (m) ved tiden t. Den er lik ½ · a<sub>feil</sub> · t².']
+],'Eksempel med 80 kg og 1 N restfeil i ro. Etter 2 s er hastighetsfeilen 0,025 m/s og posisjonsfeilen 0,025 m (2,5 cm). Dobles tiden, firedobles posisjonsfeilen.']
+];
+function showKey(n){
+ const [,rows,example]=groups[n];
+ $('keyData').innerHTML='<dl>'+rows.map(([x,y])=>'<dt>'+x+'</dt><dd>'+y+'</dd>').join('')+'</dl><div class="read">'+example+'</div>';
+ Array.from($('keyTabs').children).forEach((b,j)=>{b.classList.toggle('active',n===j);b.setAttribute('aria-pressed',n===j)});
+ if(!$('symbols').open)$('symbols').showModal();
+ $('symbols').scrollTop=0;
+}
+groups.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>showKey(i);$('keyTabs').append(b)});
+let lessonStep=3;
+$('mathNav').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{lessonStep=i;renderIntegration()});
+if(location.hash==='#integrasjon')showLesson(true);
+</script></body></html>
