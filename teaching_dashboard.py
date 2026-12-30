@@ -66,9 +66,13 @@ def clean(raw):
         resources[key] = {"url": safe_url(entry["url"]), "version": version.strip()}
     return {"resources": resources, "done": raw["done"]}
 
-def defaults():
+def base_defaults():
     result = {"resources": {k: {"url": "", "version": ""} for k in RESOURCE_NAMES}, "done": [False]*3}
     result["resources"]["quizmaster"] = {"url": "https://quizmaster-live-5pyc.onrender.com/host", "version": "Quizleder"}
+    return result
+
+def defaults():
+    result = base_defaults()
     try:
         raw = json.loads(os.getenv("NIV_TEACH_DASHBOARD_DEFAULTS", "{}"))
         if isinstance(raw, dict):
@@ -80,10 +84,17 @@ def defaults():
         return {"resources": {k: {"url": "", "version": ""} for k in RESOURCE_NAMES}, "done": [False]*3}
 
 def dashboard_read(store):
+    initial = defaults()
     with store.connection() as db:
         store.execute(db, "CREATE TABLE IF NOT EXISTS niv_teaching_dashboard (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, payload TEXT NOT NULL)")
-        store.execute(db, "INSERT INTO niv_teaching_dashboard (id,rev,payload) VALUES (1,1,?) ON CONFLICT (id) DO NOTHING", (json.dumps(defaults()),))
+        store.execute(db, "INSERT INTO niv_teaching_dashboard (id,rev,payload) VALUES (1,1,?) ON CONFLICT (id) DO NOTHING", (json.dumps(initial),))
         row = store.execute(db, "SELECT rev,payload FROM niv_teaching_dashboard WHERE id=1").fetchone()
+        # A visit before the private configuration was supplied can create an
+        # untouched empty row. Initialize only that exact row, never user edits.
+        if int(row[0]) == 1 and clean(json.loads(row[1])) == base_defaults() and initial != base_defaults():
+            store.execute(db, "UPDATE niv_teaching_dashboard SET rev=rev+1,payload=? WHERE id=1 AND rev=1 AND payload=?",
+                          (json.dumps(initial), row[1]))
+            row = store.execute(db, "SELECT rev,payload FROM niv_teaching_dashboard WHERE id=1").fetchone()
     return int(row[0]), clean(json.loads(row[1]))
 
 def dashboard_save(store, revision, data):
