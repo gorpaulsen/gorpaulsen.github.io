@@ -20,6 +20,7 @@ from starlette.staticfiles import StaticFiles
 
 import idr109_payload
 import styrke_payload
+import teaching_dashboard
 
 ROOT = Path(__file__).resolve().parent
 SECTIONS = {
@@ -328,7 +329,7 @@ button{{background:#164c3f;color:white;cursor:pointer}}button:disabled{{opacity:
 .warn{{background:#fff1d9;padding:12px;border-radius:6px}}.ok{{background:#e4f2e9;padding:12px;border-radius:6px}}
 .scroll{{overflow-x:auto}}label{{font-weight:600}}input{{width:18px;height:18px;vertical-align:middle}}
 </style></head><body><header><h1>Norsk idrettsvitenskap · administrasjon</h1></header><main>
-<p><a href="/">Til forsiden</a> · Tilgangsstyring v1</p>{notice}{saved}
+<p><a href="/">Til forsiden</a> · <a href="/admin/undervisning">Undervisningsdashbord</a> · Tilgangsstyring v1</p>{notice}{saved}
 <form method="post" action="/admin">
 <input type="hidden" name="csrf" value="{CSRF}"><input type="hidden" name="rev" value="{revision}">
 <section><h2>Global stenging</h2>
@@ -378,12 +379,28 @@ async def admin_save(request):
         return PlainTextResponse("Innstillingene er endret i en annen økt. Åpne /admin på nytt.", status_code=409)
     return RedirectResponse("/admin?saved=1", status_code=303)
 
+async def teaching_page(request):
+    return await teaching_dashboard.page(request, STORE, CSRF)
+
+async def teaching_save(request):
+    return await teaching_dashboard.save(request, STORE, CSRF)
+
+async def teaching_upload(request):
+    return await teaching_dashboard.upload(request, STORE, CSRF)
+
+async def teaching_presentation(request):
+    return await teaching_dashboard.presentation(request, STORE)
+
 site = Starlette(routes=[
     Route("/healthz", health),
     Route("/", home),
     Route("/index.html", home),
     Route("/admin", admin_page, methods=["GET"]),
     Route("/admin", admin_save, methods=["POST"]),
+    Route(teaching_dashboard.PATH, teaching_page, methods=["GET"]),
+    Route(teaching_dashboard.PATH, teaching_save, methods=["POST"]),
+    Route(teaching_dashboard.BANK, teaching_presentation, methods=["GET"]),
+    Route(teaching_dashboard.BANK, teaching_upload, methods=["POST"]),
     Route("/styrke-forklart", styrke),
     Route("/styrke-forklart/", styrke),
     Route("/idr109", idr109),
@@ -421,7 +438,7 @@ async def app(scope, receive, send):
         return
     who = role(scope.get("headers", []))
     scope["niv.who"] = who
-    if path in ("/admin", "/admin/"):
+    if path == "/admin" or path.startswith("/admin/"):
         if who != "admin":
             await reply(denied(who))
             return
